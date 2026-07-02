@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDA Interactiva: Tenim planeta B?</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka per un estil infantil i agradable -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght=300..700&display=swap" rel="stylesheet">
+    <!-- FontAwesome per icones infantils i espacials -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Llibreria jsPDF per a la generació de Diplomes en PDF descarregables -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+        }
+        /* Animació de moviment continu de continents per simular la rotació real darrere l'ombra */
+        @keyframes rotateContinents {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .continents-slider {
+            display: flex;
+            width: 200%;
+            animation: rotateContinents 12s linear infinite;
+        }
+        /* Estils personalitzats per millorar la interacció tàctil */
+        .tap-target {
+            min-height: 44px;
+            min-width: 44px;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Capçalera Principal -->
+    <header class="bg-slate-900/80 backdrop-blur border-b border-slate-700/50 sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500 text-slate-950 p-2.5 rounded-2xl shadow-lg shadow-emerald-500/20 text-xl flex items-center justify-center">
+                    🌍
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wide text-emerald-400">Tenim planeta B?</h1>
+                    <p class="text-xs text-slate-400">Projecte de Medi Natural - 3r de Primària</p>
+                </div>
+            </div>
+            
+            <!-- Barra de Progrés de l'Aprenentatge -->
+            <div class="w-full sm:w-64 bg-slate-800 rounded-full h-4 overflow-hidden p-0.5 border border-slate-700">
+                <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-cyan-400 h-full rounded-full transition-all duration-500" style="width: 15%;"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contingut Principal -->
+    <main class="max-w-6xl w-full mx-auto p-4 flex-grow grid grid-cols-1 lg:grid-cols-4 gap-6">
+        
+        <!-- Menú de Navegació de Blocs -->
+        <nav class="lg:col-span-1 flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 scrollbar-none">
+            <button onclick="switchTab('bloc1')" id="btn-bloc1" class="tab-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left font-medium whitespace-nowrap transition-all duration-300 bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/10">
+                <span class="text-xl">🌍</span>
+                <div>
+                    <div class="text-sm font-bold">Bloc 1</div>
+                    <div class="text-xs opacity-80 hidden sm:block">La Terra i la Lluna</div>
+                </div>
+            </button>
+            <button onclick="switchTab('bloc2')" id="btn-bloc2" class="tab-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left font-medium whitespace-nowrap transition-all duration-300 bg-slate-800 text-slate-300 hover:bg-slate-700">
+                <span class="text-xl">🚀</span>
+                <div>
+                    <div class="text-sm font-bold">Bloc 2</div>
+                    <div class="text-xs opacity-80 hidden sm:block">El Sistema Solar</div>
+                </div>
+            </button>
+            <button onclick="switchTab('bloc3')" id="btn-bloc3" class="tab-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left font-medium whitespace-nowrap transition-all duration-300 bg-slate-800 text-slate-300 hover:bg-slate-700">
+                <span class="text-xl">🌱</span>
+                <div>
+                    <div class="text-sm font-bold">Bloc 3</div>
+                    <div class="text-xs opacity-80 hidden sm:block">Salvem la nostra llar</div>
+                </div>
+            </button>
+            <button onclick="switchTab('gaia')" id="btn-gaia" class="tab-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left font-medium whitespace-nowrap transition-all duration-300 bg-slate-800 text-slate-300 hover:bg-slate-700">
+                <span class="text-xl">💬</span>
+                <div>
+                    <div class="text-sm font-bold">La Veu de Gaia</div>
+                    <div class="text-xs opacity-80 hidden sm:block">Pregunta a la Terra</div>
+                </div>
+            </button>
+        </nav>
+
+        <!-- Àrea de Treball Interactiva -->
+        <section class="lg:col-span-3 bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-md shadow-2xl relative overflow-hidden">
+            
+            <!-- BLOC 1: LA TERRA I LA LLUNA -->
+            <div id="content-bloc1" class="tab-content space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Bloc 1</span>
+                    <h2 class="text-2xl font-bold text-white mt-1">La nostra llar a l'espai 🌎</h2>
+                    <p class="text-slate-400 text-sm mt-1">Descobreix de què està fet el nostre planeta i com es mou a l'univers.</p>
+                </div>
+
+                <!-- Explorador Interactiu de les Capes -->
+                <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4">
+                    <h3 class="text-lg font-bold text-emerald-300 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group"></i> 1. Les grans capes de la Terra
+                    </h3>
+                    <p class="text-sm text-slate-300 mb-4">Clica a sobre del dibuix de la Terra o utilitza els botons d'accés ràpid per explorar cada capa fàcilment!</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                        <div class="flex flex-col items-center py-4 space-y-4">
+                            <svg viewBox="0 0 200 200" class="w-48 h-48 sm:w-64 sm:h-64">
+                                <circle cx="100" cy="100" r="95" fill="rgba(56, 189, 248, 0.15)" stroke="#38bdf8" stroke-width="2.5" class="cursor-pointer transition-all hover:fill-sky-400/30" onclick="showLayerInfo('atmosfera')" />
+                                <circle cx="100" cy="100" r="82" fill="#1e40af" stroke="#3b82f6" stroke-width="1.5" class="cursor-pointer transition-all hover:fill-blue-600" onclick="showLayerInfo('hidrosfera')" />
+                                <path d="M 50,80 Q 70,60 90,80 T 130,100 T 150,130 T 120,160 T 60,140 Z" fill="#15803d" class="cursor-pointer transition-all hover:fill-green-600" onclick="showLayerInfo('biosfera')" />
+                                <path d="M 100,100 L 158,112 A 60 60 0 0 1 100,160 Z" fill="#78350f" stroke="#f59e0b" stroke-width="2" class="cursor-pointer transition-all hover:fill-amber-900" onclick="showLayerInfo('geosfera')" />
+                                <circle cx="100" cy="100" r="45" fill="#f97316" stroke="#ea580c" stroke-width="1.5" class="cursor-pointer transition-all hover:fill-orange-400" onclick="showLayerInfo('mantell')" />
+                                <circle cx="100" cy="100" r="20" fill="#facc15" stroke="#eab308" stroke-width="1.5" class="cursor-pointer transition-all hover:fill-yellow-300" onclick="showLayerInfo('nucli')" />
+                            </svg>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="showLayerInfo('atmosfera')" class="py-2.5 px-3 bg-sky-950/80 border border-sky-500/40 rounded-xl text-xs font-bold text-sky-300 hover:bg-sky-900 transition-all flex items-center justify-center gap-1.5 shadow-md">🌬️ Atmosfera</button>
+                                <button onclick="showLayerInfo('hidrosfera')" class="py-2.5 px-3 bg-blue-950/80 border border-blue-500/40 rounded-xl text-xs font-bold text-blue-300 hover:bg-blue-900 transition-all flex items-center justify-center gap-1.5 shadow-md">💧 Hidrosfera</button>
+                                <button onclick="showLayerInfo('biosfera')" class="py-2.5 px-3 bg-green-950/80 border border-green-500/40 rounded-xl text-xs font-bold text-green-300 hover:bg-green-900 transition-all flex items-center justify-center gap-1.5 shadow-md">🦊 Biosfera</button>
+                                <button onclick="showLayerInfo('geosfera')" class="py-2.5 px-3 bg-amber-950/80 border border-amber-500/40 rounded-xl text-xs font-bold text-amber-300 hover:bg-amber-900 transition-all flex items-center justify-center gap-1.5 shadow-md">🪨 Geosfera</button>
+                                <button onclick="showLayerInfo('mantell')" class="py-2 px-3 bg-orange-950/80 border border-orange-500/40 rounded-xl text-xs font-bold text-orange-300 hover:bg-orange-900 transition-all flex items-center justify-center gap-1.5 col-span-2 shadow-md">🔥 El Mantell i el Nucli ☀️</button>
+                            </div>
+
+                            <div id="layer-card" class="bg-slate-900/80 border border-slate-700/60 rounded-xl p-5 min-h-[140px] flex flex-col justify-center">
+                                <div class="text-center text-slate-400">
+                                    <span class="text-3xl block mb-2">👈</span>
+                                    <p class="text-sm">Fes clic en algun color o secció del gràfic de la Terra per analitzar-lo.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulador de Moviments -->
+                <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4">
+                    <h3 class="text-lg font-bold text-cyan-300 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-spin"></i> 2. Rotació i Traslació
+                    </h3>
+                    <p class="text-sm text-slate-300 mb-4">Els dos grans moviments del nostre planeta. Descobreix com afecten el dia, la nit i el viatge anual que genera les estacions!</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Rotació -->
+                        <div class="bg-slate-950/80 p-4 rounded-xl border border-slate-800 flex flex-col items-center justify-between text-center">
+                            <div>
+                                <span class="text-xs font-bold text-orange-400 uppercase block">La Rotació (El Dia i la Nit)</span>
+                                <span class="text-[10px] text-slate-400">La Terra gira sobre si mateixa (24 hores)</span>
+                            </div>
+                            
+                            <div class="relative w-40 h-40 my-4 flex items-center justify-center">
+                                <div class="absolute left-[-24px] w-12 h-12 bg-yellow-400 rounded-full blur-lg opacity-40"></div>
+                                <div class="absolute left-[-28px] text-lg">☀️</div>
+                                
+                                <div class="w-32 h-32 rounded-full relative overflow-hidden bg-sky-900 border border-slate-700 shadow-inner flex items-center">
+                                    <div class="continents-slider absolute h-full">
+                                        <div class="w-1/2 h-full relative">
+                                            <div class="absolute top-4 left-4 w-12 h-8 bg-emerald-600 rounded-full opacity-80"></div>
+                                            <div class="absolute top-12 left-10 w-8 h-12 bg-emerald-600 rounded-full opacity-80"></div>
+                                            <div class="absolute bottom-6 left-6 w-14 h-8 bg-emerald-600 rounded-full opacity-80"></div>
+                                            <div class="absolute top-10 left-6 text-xs">🏠</div>
+                                        </div>
+                                        <div class="w-1/2 h-full relative">
+                                            <div class="absolute top-4 left-4 w-12 h-8 bg-emerald-600 rounded-full opacity-80"></div>
+                                            <div class="absolute top-12 left-10 w-8 h-12 bg-emerald-600 rounded-full opacity-80"></div>
+                                            <div class="absolute bottom-6 left-6 w-14 h-8 bg-emerald-600 rounded-full opacity-80"></div>
+                                            <div class="absolute top-10 left-6 text-xs">🏠</div>
+                                        </div>
+                                    </div>
+                                    <div class="absolute inset-y-0 right-0 w-1/2 bg-black/60 z-10 flex items-center justify-center border-l border-white/10">
+                                        <span class="text-white/40 text-[9px] tracking-wider uppercase transform rotate-90 font-bold">🌙 Nit</span>
+                                    </div>
+                                    <div class="absolute inset-y-0 left-0 w-1/2 bg-yellow-400/5 z-10 flex items-center justify-center">
+                                        <span class="text-yellow-400/40 text-[9px] tracking-wider uppercase transform -rotate-90 font-bold">☀️ Dia</span>
+                                    </div>
+                                </div>
+                                <div class="absolute w-0.5 h-36 bg-red-500/60 transform rotate-[23.5deg] z-20 pointer-events-none"></div>
+                            </div>
+                            <p class="text-xs text-slate-300">Els continents es mouen sense parar! Quan la nostra zona entra a la part fosca de la dreta, ens anem a dormir (Nit) i quan surt a la llum, ens despertem (Dia).</p>
+                        </div>
+
+                        <!-- Traslació -->
+                        <div class="bg-slate-950/80 p-4 rounded-xl border border-slate-800 flex flex-col items-center justify-between text-center relative">
+                            <div class="w-full">
+                                <span class="text-xs font-bold text-emerald-400 uppercase block">La Traslació en Acció (365 dies)</span>
+                                <span id="active-month-name" class="text-[10px] text-slate-400 block mt-1">Mes: Juny (Solstici)</span>
+                            </div>
+
+                            <div class="relative w-full h-44 my-2">
+                                <svg id="orbit-svg-canvas" viewBox="0 0 400 200" class="w-full h-full bg-slate-950/60 rounded-xl border border-slate-900">
+                                    <ellipse cx="200" cy="100" rx="140" ry="60" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,5" />
+                                    <line id="svg-solar-ray" x1="200" y1="100" x2="340" y2="100" stroke="rgba(251, 191, 36, 0.45)" stroke-width="2" stroke-dasharray="2,2" />
+                                    <circle cx="200" cy="100" r="22" fill="url(#sunBright)" class="filter drop-shadow-[0_0_12px_rgba(245,158,11,0.6)]" />
+                                    <text x="200" y="106" font-size="18" text-anchor="middle">☀️</text>
+
+                                    <g id="svg-earth-group" transform="translate(340,100)">
+                                        <circle cx="0" cy="0" r="16" fill="rgba(14, 165, 233, 0.25)" class="animate-pulse" />
+                                        <circle cx="0" cy="0" r="12" fill="#0284c7" stroke="#0ea5e9" stroke-width="1" />
+                                        <path d="M -12 0 A 12 12 0 0 1 12 0 Z" fill="rgba(249, 115, 22, 0.1)" />
+                                        <line x1="-13" y1="0" x2="13" y2="0" stroke="rgba(255,255,255,0.4)" stroke-width="1" />
+                                        <line x1="-5" y1="-19" x2="5" y2="19" stroke="#ef4444" stroke-width="1.8" />
+                                        <text x="7" y="-12" font-size="7" fill="#fecdd3" font-weight="bold">N</text>
+                                        <text x="-9" y="16" font-size="7" fill="#93c5fd" font-weight="bold">S</text>
+                                    </g>
+                                    <text x="60" y="30" font-size="8" fill="#cbd5e1" font-weight="bold" text-anchor="middle">Solstici de Juny</text>
+                                    <text x="340" y="180" font-size="8" fill="#cbd5e1" font-weight="bold" text-anchor="middle">Solstici de Desembre</text>
+                                </svg>
+                            </div>
+
+                            <div class="w-full space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <button id="btn-play-orbit" onclick="toggleOrbitPlay()" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all">
+                                        <i class="fa-solid fa-pause"></i> Pausa
+                                    </button>
+                                    <div class="flex gap-1">
+                                        <button onclick="snapToMonth(180)" class="px-1.5 py-1 bg-slate-900 border border-slate-700 rounded text-[9px] hover:text-white">☀️ Juny</button>
+                                        <button onclick="snapToMonth(270)" class="px-1.5 py-1 bg-slate-900 border border-slate-700 rounded text-[9px] hover:text-white">🍂 Set.</button>
+                                        <button onclick="snapToMonth(0)" class="px-1.5 py-1 bg-slate-900 border border-slate-700 rounded text-[9px] hover:text-white">❄️ Des.</button>
+                                        <button onclick="snapToMonth(90)" class="px-1.5 py-1 bg-slate-900 border border-slate-700 rounded text-[9px] hover:text-white">🌱 Març</button>
+                                    </div>
+                                </div>
+                                <div class="w-full">
+                                    <input id="orbit-slider" oninput="manualOrbitControl(this.value)" type="range" min="0" max="359" value="180" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-400">
+                                    <div class="flex justify-between text-[8px] text-slate-400 mt-1">
+                                        <span>Desembre</span>
+                                        <span>Març (Primavera)</span>
+                                        <span>Juny (Estiu)</span>
+                                        <span>Setembre</span>
+                                        <span>Desembre</span>
+                                    </div>
+                                </div>
+                                <div class="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 text-left text-[10px] space-y-1">
+                                    <div class="flex justify-between">
+                                        <span class="text-orange-400 font-bold">🌍 Catalunya (HN):</span>
+                                        <span id="hn-interactive-season" class="text-white">Estiu (Rajos Directes)</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-cyan-400 font-bold">🇦🇷 Hemisferi Sud (HS):</span>
+                                        <span id="hs-interactive-season" class="text-white">Hivern (Rajos Inclinats)</span>
+                                    </div>
+                                    <p class="text-[8px] text-slate-400 italic pt-1 border-t border-slate-800" id="explanation-interactive-text">L'eix de la Terra apunta cap al Sol en el Nord, fent que s'escalfi molt més!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- La Lluna i els Eclipsis (REDISEÑAT DE FORMA SUPER INTERACTIVA I ANIMADA) -->
+                <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4">
+                    <h3 class="text-lg font-bold text-purple-300 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-moon"></i> 3. Simulador Dinàmic d'Eclipsis 🌟
+                    </h3>
+                    <p class="text-xs text-slate-300 mb-4">
+                        Tria un tipus d'eclipsi, activa la reproducció automàtica o mou manualment la Lluna amb el lliscador per observar la projecció d'ombres a l'espai i el seu efecte visual vist des de la Terra.
+                    </p>
+                    
+                    <!-- Botons de selecció de modalitat d'Eclipsi -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-center mb-4">
+                        <button onclick="setEclipseMode('sol')" id="btn-eclipse-sol" class="p-2.5 rounded-xl bg-slate-900 border-2 border-yellow-500 text-xs font-bold transition-all duration-300 flex items-center justify-center gap-2 text-white">
+                            <span>☀️ 🌑 🌍</span> Eclipsi de Sol
+                        </button>
+                        <button onclick="setEclipseMode('lluna')" id="btn-eclipse-lluna" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs transition-all duration-300 flex items-center justify-center gap-2 text-slate-400 hover:text-white">
+                            <span>☀️ 🌍 🌑</span> Eclipsi de Lluna
+                        </button>
+                        <button onclick="setEclipseMode('normal')" id="btn-eclipse-normal" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs transition-all duration-300 flex items-center justify-center gap-2 text-slate-400 hover:text-white">
+                            <span>☀️ &nbsp; 🌍 🌑</span> Sense Eclipsi (Normal)
+                        </button>
+                    </div>
+
+                    <!-- PANTALLES DEL SIMULADOR: Doble gràfic en paral·lel -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        
+                        <!-- Columna 1 i 2 (Gran): Vista de l'espai i alineació astronòmica -->
+                        <div class="md:col-span-2 bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col items-center justify-center text-center">
+                            <span class="text-[9px] font-bold text-cyan-400 uppercase tracking-wider mb-1 block">1. Vista de l'Espai (Alineació d'Ombres)</span>
+                            <div class="relative w-full h-44 bg-slate-900/60 rounded-lg overflow-hidden border border-slate-950">
+                                <svg id="eclipse-space-svg" viewBox="0 0 400 150" class="w-full h-full">
+                                    <polygon id="svg-eclipse-cone" points="180,70 300,60 300,90 180,80" fill="url(#shadowGrad)" class="transition-all duration-100" />
+                                    <line x1="20" y1="75" x2="380" y2="75" stroke="#1e293b" stroke-width="1" stroke-dasharray="4,4" />
+                                    <circle cx="40" cy="75" r="24" fill="url(#sunBright)" class="filter drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]" />
+                                    <text x="40" y="80" font-size="14" text-anchor="middle">☀️</text>
+                                    <g id="svg-eclipse-earth" transform="translate(300,75)">
+                                        <circle cx="0" cy="0" r="14" fill="#0284c7" stroke="#0ea5e9" stroke-width="1" />
+                                        <path d="M -8,-5 Q -2,-10 4,-5 T 8,5 T -4,8 Z" fill="#15803d" />
+                                    </g>
+                                    <g id="svg-eclipse-moon" transform="translate(180,75)">
+                                        <circle cx="0" cy="0" r="6" fill="#64748b" stroke="#94a3b8" stroke-width="0.5" />
+                                        <path d="M 0,-6 A 6,6 0 0,1 0,6 Z" fill="rgba(0,0,0,0.4)" />
+                                    </g>
+                                    <text x="40" y="140" font-size="8" fill="#94a3b8" text-anchor="middle">Sol</text>
+                                    <text id="lbl-space-mid" x="180" y="140" font-size="8" fill="#94a3b8" text-anchor="middle">Lluna</text>
+                                    <text id="lbl-space-end" x="300" y="140" font-size="8" fill="#94a3b8" text-anchor="middle">Terra</text>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Columna 3 (Petita): Què es veu des de la Terra -->
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col items-center justify-center text-center">
+                            <span class="text-[9px] font-bold text-yellow-400 uppercase tracking-wider mb-1 block">2. Què veiem des de la Terra?</span>
+                            <div class="relative w-36 h-36 bg-black rounded-full overflow-hidden border-2 border-slate-700 flex items-center justify-center shadow-inner">
+                                <svg id="eclipse-view-svg" viewBox="0 0 100 100" class="w-full h-full">
+                                    <defs>
+                                        <radialGradient id="solarCorona" cx="50%" cy="50%" r="50%">
+                                            <stop offset="60%" stop-color="rgba(255,255,255,1)" />
+                                            <stop offset="85%" stop-color="rgba(251,191,36,0.8)" />
+                                            <stop offset="100%" stop-color="rgba(0,0,0,0)" />
+                                        </radialGradient>
+                                    </defs>
+                                    <circle cx="15" cy="15" r="0.5" fill="white" />
+                                    <circle cx="85" cy="20" r="0.7" fill="white" />
+                                    <circle cx="30" cy="80" r="0.4" fill="white" />
+                                    <circle cx="75" cy="70" r="0.6" fill="white" />
+                                    <rect id="view-sky-bg" x="0" y="0" width="100" height="100" fill="#020617" class="transition-colors duration-200" />
+                                    <circle id="view-corona" cx="50" cy="50" r="19" fill="url(#solarCorona)" opacity="0" class="transition-opacity duration-300" />
+                                    <circle id="view-sun" cx="50" cy="50" r="14" fill="#facc15" class="filter drop-shadow-[0_0_6px_rgba(250,204,21,0.8)]" />
+                                    <circle id="view-eclipsing-body" cx="-20" cy="50" r="14.2" fill="#090d16" />
+                                    <circle id="view-moon" cx="50" cy="50" r="12" fill="#e2e8f0" opacity="0" />
+                                    <circle id="view-earth-shadow" cx="-30" cy="50" r="16" fill="rgba(185,28,28,0.85)" class="mix-blend-multiply" />
+                                </svg>
+                            </div>
+                            <span id="lbl-view-status" class="text-[10px] text-slate-400 mt-2 font-semibold">Sol normal de dia ☀️</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80 space-y-2">
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <button id="btn-play-eclipse" onclick="toggleEclipseAnimation()" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all">
+                                    <i class="fa-solid fa-play"></i> Anima l'Eclipsi
+                                </button>
+                                <span class="text-[10px] text-slate-400 font-medium">Fes lliscar el temps de l'eclipsi:</span>
+                            </div>
+                            <span id="lbl-eclipse-explanation" class="text-[11px] text-purple-300 font-bold text-center sm:text-right">Ajusta el control per moure la Lluna</span>
+                        </div>
+                        <div class="w-full">
+                            <input id="eclipse-slider-control" oninput="manualEclipseControl(this.value)" type="range" min="-100" max="100" value="-80" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                            <div class="flex justify-between text-[8px] text-slate-500 px-1">
+                                <span>Inici (Sense eclipsi)</span>
+                                <span class="text-purple-400 font-bold">Alineació màxima (Eclipsi Total)</span>
+                                <span>Finalització (Sense eclipsi)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🌟 4: LES FASES DE LA LLUNA -->
+                <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4">
+                    <h3 class="text-lg font-bold text-amber-300 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-moon"></i> 4. Les fases de la Lluna 🌙
+                    </h3>
+                    <p class="text-sm text-slate-300 mb-4">
+                        La Lluna no brilla per si mateixa! Reflecteix la llum del Sol. A mesura que gira al voltant de la Terra, veiem diferents parts il·luminades. Tria una fase per descobrir-la:
+                    </p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                        <button onclick="selectMoonPhase('nova')" id="btn-phase-nova" class="py-2.5 px-3 bg-slate-900 border-2 border-amber-500/40 rounded-xl text-xs font-bold text-amber-200 transition-all">🌑 Lluna Nova</button>
+                        <button onclick="selectMoonPhase('creixent')" id="btn-phase-creixent" class="py-2.5 px-3 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-300 hover:text-white transition-all">🌓 Quart Creixent</button>
+                        <button onclick="selectMoonPhase('plena')" id="btn-phase-plena" class="py-2.5 px-3 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-300 hover:text-white transition-all">🌕 Lluna Plena</button>
+                        <button onclick="selectMoonPhase('minvant')" id="btn-phase-minvant" class="py-2.5 px-3 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-300 hover:text-white transition-all">🌗 Quart Minvant</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <div class="flex justify-center md:col-span-1">
+                            <div class="w-32 h-32 rounded-full bg-slate-900 border border-slate-700 relative overflow-hidden flex items-center justify-center">
+                                <div class="absolute inset-0 bg-[#1e293b]"></div>
+                                <div id="moon-phase-light" class="absolute inset-0 bg-[#fef08a] transition-all duration-500" style="clip-path: inset(0 100% 0 0);"></div>
+                                <span id="moon-phase-emoji" class="text-5xl z-10 transition-transform duration-500">🌑</span>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2 space-y-2 text-center md:text-left">
+                            <h4 id="moon-phase-title" class="text-amber-300 font-bold text-base">Lluna Nova 🌑</h4>
+                            <p id="moon-phase-desc" class="text-xs text-slate-300 leading-relaxed">
+                                La Lluna està situada entre la Terra i el Sol. La part il·luminada queda de cara al Sol, i per ixa raó des de la Terra no la podem veure. El cel és ben fosc!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🏆 APARTAT: POSA'T A PROVA (10 PREGUNTES DE TEORIA + GENERACIÓ DE DIPLOMA PDF) 🏆 -->
+                <div class="bg-gradient-to-br from-emerald-950/40 to-cyan-950/40 border border-emerald-500/30 rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-question"></i> 5. Posa't a prova: Súper-Test de la Terra! 🏆
+                        </h3>
+                        <!-- Puntuació acumulada del test actual -->
+                        <span id="b1-score-lbl" class="text-xs bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full font-bold">Punts: 0</span>
+                    </div>
+                    <p class="text-xs text-slate-300">
+                        Respon correctament a aquest test de 10 preguntes sobre tot el contingut d'aquest bloc. Si aconsegueixes **més de 7 encerts** (mínim 8), rebràs el teu certificat oficial descarregable en PDF!
+                    </p>
+                    
+                    <p class="text-[10px] text-slate-400 italic">🤖 *Aquest súper-test educatiu interactiu ha estat creat amb la col·laboració del model d'Intel·ligència Artificial de Google Gemini.*</p>
+
+                    <!-- Barra de progrés del test sencer de 10 preguntes -->
+                    <div class="w-full bg-slate-950/80 rounded-full h-2.5 overflow-hidden p-0.5 border border-slate-800">
+                        <div id="b1-quiz-progressbar" class="bg-gradient-to-r from-emerald-400 to-cyan-400 h-full rounded-full transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+
+                    <!-- Targeta dinàmica de preguntes del test -->
+                    <div id="b1-quiz-container" class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3 min-h-[220px] flex flex-col justify-center">
+                        <!-- Es genera dinàmicament per JavaScript -->
+                    </div>
+
+                    <!-- Àrea del Diploma PDF Dinàmic per a alumnes que superen el test -->
+                    <div id="b1-quiz-diploma-panel" class="bg-gradient-to-r from-emerald-950/40 to-teal-950/40 border border-emerald-400/40 p-6 rounded-2xl text-center space-y-4 hidden">
+                        <span class="text-5xl block animate-bounce">🏆✨</span>
+                        <h3 class="text-xl font-bold text-emerald-300">Felicitats! Ets un/a autèntic/a Guardià/ana!</h3>
+                        <p class="text-xs text-slate-200 max-w-md mx-auto">
+                            Has superat amb èxit el test de la Terra. Escriu el teu nom complet a sota per rebre el teu diploma personalitzat i descarrega'l directament en PDF per imprimir!
+                        </p>
+                        
+                        <div class="max-w-xs mx-auto space-y-2">
+                            <input id="pdf-student-name" type="text" placeholder="Escriu el teu nom complet..." class="w-full text-center bg-slate-900 border border-emerald-500/50 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                            
+                            <button onclick="downloadOfficialPDFDiploma()" class="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold rounded-xl text-xs shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-pdf text-base"></i> Descarregar Diploma en PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Àrea de repetició en cas d'un resultat no apte -->
+                    <div id="b1-quiz-retry-panel" class="bg-gradient-to-r from-rose-950/30 to-amber-950/30 border border-rose-500/30 p-6 rounded-2xl text-center space-y-4 hidden">
+                        <span class="text-5xl block">📚💪</span>
+                        <h3 class="text-xl font-bold text-rose-300">Bona feina! Segueix practicant!</h3>
+                        <p id="b1-quiz-retry-message" class="text-xs text-slate-200 max-w-md mx-auto">
+                            Has obtingut un resultat proper, peró recorda que necessites **més de 7 encerts** (mínim 8 de 10) per rebre el Diploma oficial del projecte.
+                        </p>
+                        <button onclick="resetBloc1Quiz()" class="px-5 py-2.5 bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-md shadow-rose-500/10">
+                            🔄 Torna a intentar el Test!
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLOC 2: EL SISSÉMA SOLAR -->
+            <div id="content-bloc2" class="tab-content space-y-6 hidden">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Bloc 2</span>
+                    <h2 class="text-2xl font-bold text-white mt-1">Viatge al Sistema Solar 🚀</h2>
+                    <p class="text-slate-400 text-sm mt-1">El Sol és una estrella gegant i al seu voltant giren 8 planetes increïbles. Explora'ls!</p>
+                </div>
+
+                <!-- Carusel interactiu de Planetes -->
+                <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4">
+                    <h3 class="text-lg font-bold text-cyan-300 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-shuttle-space"></i> Explorador del veïnat espacial
+                    </h3>
+                    <p class="text-sm text-slate-300 mb-4">Prem sobre qualsevol planeta per descobrir curiositats sorprenents sobre el seu clima i si hi podríem habitar!</p>
+                    
+                    <!-- Llista de planetes en graella dinàmica adaptada -->
+                    <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2 pb-4">
+                        <button onclick="showPlanet('sol')" class="p-3 bg-amber-950/40 border border-amber-500/30 rounded-xl text-center hover:scale-105 transition-all">
+                            <span class="text-4xl block">☀️</span>
+                            <span class="text-xs font-bold text-amber-300 mt-2 block">Sol</span>
+                        </button>
+                        <button onclick="showPlanet('mercuri')" class="p-3 bg-slate-900 border border-slate-700 rounded-xl text-center hover:scale-105 transition-all">
+                            <span class="text-3xl block">🌑</span>
+                            <span class="text-xs font-bold text-slate-300 mt-2 block">Mercuri</span>
+                        </button>
+                        <button onclick="showPlanet('venus')" class="p-3 bg-slate-900 border border-slate-700 rounded-xl text-center hover:scale-105 transition-all">
+                            <span class="text-3xl block">🟡</span>
+                            <span class="text-xs font-bold text-orange-300 mt-2 block">Venus</span>
+                        </button>
+                        <button onclick="showPlanet('terra')" class="p-3 bg-blue-950/40 border border-blue-500/30 rounded-xl text-center hover:scale-105 transition-all">
+                            <span class="text-3xl block">🌍</span>
+                            <span class="text-xs font-bold text-blue-300 mt-2 block">Terra</span>
+                        </button>
+                        <button onclick="showPlanet('mart')" class="p-3 bg-red-950/40 border border-red-500/30 rounded-xl text-center hover:scale-105 transition-all">
+                            <span class="text-3xl block">🔴</span>
+                            <span class="text-xs font-bold text-red-400 mt-2 block">Mart</span>
+                        </button>
+                        <button onclick="showPlanet('jupiter')" class="p-3 bg-slate-900 border border-slate-700 rounded-xl text-center hover:scale-105 transition-all">
+                            <span class="text-3xl block">🟠</span>
+                            <span class="text-xs font-bold text-amber-400 mt-2 block">Júpiter</span>
+                        </button>
+                        <button onclick="showPlanet('saturn')" class="p-3 bg-slate-900 border border-slate-700 rounded-xl text-center hover:scale-105 transition-all">
+                            <span class="text-3xl block">🪐</span>
+                            <span class="text-xs font-bold text-yellow-400 mt-2 block">Saturn</span>
+                        </button>
+                        <button onclick="showPlanet('ura')" class="p-3 bg-slate-900 border border-slate-700 rounded-xl text-center hover:scale-105 transition-all">
+                            <span class="text-3xl block">🔵</span>
+                            <span class="text-xs font-bold text-cyan-400 mt-2 block">Urà</span>
+                        </button>
+                        <button onclick="showPlanet('neptu')" class="p-3 bg-slate-900 border border-slate-700 rounded-xl text-center hover:scale-105 transition-all">
+                            <span class="text-3xl block">🔵</span>
+                            <span class="text-xs font-bold text-indigo-400 mt-2 block">Neptú</span>
+                        </button>
+                    </div>
+
+                    <!-- Visualitzador d'informació del Planeta seleccionat -->
+                    <div id="planet-display" class="bg-slate-950 p-5 rounded-2xl border border-slate-800 mt-3 min-h-[160px] flex flex-col justify-center text-center sm:text-left">
+                        <div class="text-center text-slate-400">
+                            <span class="text-3xl block mb-2">🪐</span>
+                            <p class="text-sm">Tria un planeta de la llista superior per iniciar els motors de recerca espacial.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Joc: Ordena els Planetes! -->
+                <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4">
+                    <h3 class="text-lg font-bold text-yellow-300 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-gamepad"></i> Repte: L'Astronauta Despistat/da!
+                    </h3>
+                    <p class="text-sm text-slate-300 mb-4">Els planetes del sistema solar s'han barrejat! Col·loca'ls correctament del més proper al Sol al más llunyà.</p>
+                    
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-2xl">☀️</span>
+                            <span class="text-xs text-slate-400 uppercase tracking-widest font-bold">Sol (Inici)</span>
+                        </div>
+
+                        <!-- Zona de joc d'ordenar planetes -->
+                        <div id="planet-game-zone" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <!-- Es genera dinàmicament per JS -->
+                        </div>
+
+                        <div class="flex justify-between items-center mt-4 pt-3 border-t border-slate-800">
+                            <button onclick="resetPlanetGame()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs transition">Reiniciar</button>
+                            <span id="game-feedback" class="text-sm font-bold text-slate-300">Ordena'ls per veure si és correcte!</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🏆 APARTAT: POSA'T A PROVA DEL BLOC 2 (10 PREGUNTES DE PLANETES) 🏆 -->
+                <div class="bg-gradient-to-br from-cyan-950/40 to-blue-950/40 border border-cyan-500/30 rounded-2xl p-5 space-y-4 mt-6">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-cyan-400 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-question"></i> 3. Posa't a prova: Test de l'Espai! 🏆
+                        </h3>
+                        <span id="b2-score-lbl" class="text-xs bg-cyan-500/20 text-cyan-300 px-3 py-1 rounded-full font-bold">Punts: 0</span>
+                    </div>
+                    <p class="text-xs text-slate-300">
+                        Demostra que ets un/a expert/a en l'espai! Respon correctament a aquestes 10 preguntes sobre els planetes i el Sistema Solar.
+                    </p>
+
+                    <div class="w-full bg-slate-950/80 rounded-full h-2.5 overflow-hidden p-0.5 border border-slate-800">
+                        <div id="b2-quiz-progressbar" class="bg-gradient-to-r from-cyan-400 to-blue-400 h-full rounded-full transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+
+                    <!-- Targeta dinàmica de preguntes del test del Bloc 2 -->
+                    <div id="b2-quiz-container" class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3 min-h-[220px] flex flex-col justify-center">
+                        <!-- Es genera dinàmicament per JS -->
+                    </div>
+
+                    <!-- Àrea de Felicitat per al Bloc 2 -->
+                    <div id="b2-quiz-success-panel" class="bg-gradient-to-r from-cyan-950/40 to-blue-950/40 border border-cyan-400/40 p-6 rounded-2xl text-center space-y-4 hidden">
+                        <span class="text-5xl block animate-bounce">🚀🌟</span>
+                        <h3 class="text-xl font-bold text-cyan-300">Felicitats, Astronauta de Primera!</h3>
+                        <p class="text-xs text-slate-200 max-w-md mx-auto" id="b2-quiz-success-msg">
+                            Has superat el Test de l'Espai amb èxit! Bona feina explorant les estrelles!
+                        </p>
+                        
+                        <div class="max-w-xs mx-auto space-y-2">
+                            <input id="pdf-student-name-b2" type="text" placeholder="Escriu el teu nom..." class="w-full text-center bg-slate-900 border border-cyan-500/50 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                            
+                            <button onclick="downloadOfficialPDFDiplomaB2()" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-bold rounded-xl text-xs shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-pdf text-base"></i> Descarregar Diploma en PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Àrea de reintentar per al Bloc 2 -->
+                    <div id="b2-quiz-retry-panel" class="bg-gradient-to-r from-rose-950/30 to-amber-950/30 border border-rose-500/30 p-6 rounded-2xl text-center space-y-4 hidden">
+                        <span class="text-5xl block">🛸💫</span>
+                        <h3 class="text-xl font-bold text-rose-300">Segueix explorant les estrelles!</h3>
+                        <p id="b2-quiz-retry-message" class="text-xs text-slate-200 max-w-md mx-auto">
+                            Has aconseguit una bona puntuació, demanant un mínim de 8 de 10 encerts per superar el repte espacial.
+                        </p>
+                        <button onclick="resetBloc2Quiz()" class="px-5 py-2.5 bg-gradient-to-r from-rose-500 to-amber-500 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-md">
+                            🔄 Torna a intentar el Test!
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLOC 3: TENIM PLANETA B? SALVEM LA NOSTRA LLAR -->
+            <div id="content-bloc3" class="tab-content space-y-6 hidden">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Bloc 3</span>
+                    <h2 class="text-2xl font-bold text-white mt-1">Tenim un Planeta B? 🌱</h2>
+                    <p class="text-slate-400 text-sm mt-1">La ciència busca alternatives, i la realitat és que no hi ha cap lloc on puguem anar demà. Hem de salvar el nostre!</p>
+                </div>
+
+                <!-- Simulador de l'Efecte d'Hivernacle -->
+                <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4">
+                    <h3 class="text-lg font-bold text-orange-400 mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-temperature-three-quarters"></i> 1. El termòmetre de la Terra
+                    </h3>
+                    <p class="text-sm text-slate-300 mb-4">Moure el lliscador per simular la quantitat de contaminació (gasos de l'efecte d'hivernacle) i observa com canvia la salut del nostre planeta:</p>
+                    
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 flex flex-col items-center">
+                        <div class="flex items-center gap-8 w-full justify-around mb-4">
+                            <!-- Visualització de l'estat de la Terra -->
+                            <div id="greenhouse-earth" class="text-7xl transition-transform duration-300 transform scale-105">🌍</div>
+                            <div class="text-center">
+                                <span class="text-xs text-slate-400 block uppercase">Temperatura</span>
+                                <span id="greenhouse-temp" class="text-2xl font-bold text-emerald-400">Estable (15°C)</span>
+                                <span id="greenhouse-status" class="text-xs text-emerald-400 block font-medium">Planeta feliç 🌸</span>
+                            </div>
+                        </div>
+
+                        <!-- Ranger Input -->
+                        <div class="w-full max-w-md">
+                            <input id="pollution-slider" oninput="updatePollution(this.value)" type="range" min="0" max="100" value="10" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-2">
+                                <span>Poca contaminació (Aire pur)</span>
+                                <span>Alta contaminació (Fum i brossa)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Joc del Reciclatge Actiu -->
+                <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4">
+                    <h3 class="text-lg font-bold text-yellow-300 mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-recycle"></i> 2. El Repte del Reciclatge active
+                    </h3>
+                    <p class="text-sm text-slate-300 mb-4">Clica sobre el residu d'esmorzar i col·loca'l al contenidor correcte abans que sigui massa tard!</p>
+                    
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-center">
+                        <!-- El residu active a reciclar -->
+                        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl max-w-xs mx-auto mb-4">
+                            <span class="text-xs text-slate-400 uppercase font-bold block mb-1">Quin residu és?</span>
+                            <div id="active-trash-emoji" class="text-4xl">🍎</div>
+                            <div id="active-trash-name" class="text-sm font-semibold text-white mt-1">Poma (restes de menjar)</div>
+                        </div>
+
+                        <!-- Els 4 contenidors de colors -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <button onclick="recycleItem('organic')" class="p-3 bg-amber-950/20 border border-amber-800/60 rounded-xl hover:scale-105 transition-all text-center">
+                                <div class="w-12 h-14 bg-amber-800/90 rounded-b-lg rounded-t-sm mx-auto flex items-center justify-center text-xs font-bold text-slate-950">Marró</div>
+                                <span class="text-[10px] text-slate-300 block mt-1">Orgànic</span>
+                            </button>
+                            <button onclick="recycleItem('envas')" class="p-3 bg-yellow-950/20 border border-yellow-800/60 rounded-xl hover:scale-105 transition-all text-center">
+                                <div class="w-12 h-14 bg-yellow-400/90 rounded-b-lg rounded-t-sm mx-auto flex items-center justify-center text-xs font-bold text-slate-950">Groc</div>
+                                <span class="text-[10px] text-slate-300 block mt-1">Envasos i Plàstic</span>
+                            </button>
+                            <button onclick="recycleItem('paper')" class="p-3 bg-blue-950/20 border border-blue-800/60 rounded-xl hover:scale-105 transition-all text-center">
+                                <div class="w-12 h-14 bg-blue-500/90 rounded-b-lg rounded-t-sm mx-auto flex items-center justify-center text-xs font-bold text-slate-950">Blau</div>
+                                <span class="text-[10px] text-slate-300 block mt-1">Paper i Cartró</span>
+                            </button>
+                            <button onclick="recycleItem('vidre')" class="p-3 bg-green-950/20 border border-green-800/60 rounded-xl hover:scale-105 transition-all text-center">
+                                <div class="w-12 h-14 bg-green-600/90 rounded-b-lg rounded-t-sm mx-auto flex items-center justify-center text-xs font-bold text-slate-950">Verd</div>
+                                <span class="text-[10px] text-slate-300 block mt-1">Vidre</span>
+                            </button>
+                        </div>
+
+                        <div id="recycle-feedback" class="text-xs font-bold mt-4 text-emerald-400 min-h-[16px]"></div>
+                    </div>
+                </div>
+
+                <!-- 🌟 JOC D'HABITABILITAT INTERACTIVA AMB TRIA DE L'ALUMNE (Bloc 3) 🌟 -->
+                <div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4">
+                    <h3 class="text-lg font-bold text-teal-300 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-compass"></i> 3. Missió de Recerca: Trobarem un Planeta B? 🪐
+                    </h3>
+                    <p class="text-sm text-slate-300 mb-4">
+                        Clica sobre un planeta del Sistema Solar per analitzar la seva telemetria espacial (aigua, atmosfera i temperatura). Després, <strong>tu has de decidir</strong> si creus que és un planeta <strong>HABITABLE</strong> o <strong>INHABITABLE</strong> per als éssers humans.
+                    </p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4" id="habitability-planet-selector">
+                        <button onclick="selectHabitPlanet('mercuri')" id="btn-hab-mercuri" class="p-2 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800 text-xs">🌑 Mercuri</button>
+                        <button onclick="selectHabitPlanet('venus')" id="btn-hab-venus" class="p-2 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800 text-xs">🟡 Venus</button>
+                        <button onclick="selectHabitPlanet('terra')" id="btn-hab-terra" class="p-2 bg-emerald-900/60 border border-emerald-500/50 rounded-xl hover:bg-emerald-800 text-xs font-bold text-emerald-300">🌍 Terra</button>
+                        <button onclick="selectHabitPlanet('mart')" id="btn-hab-mart" class="p-2 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800 text-xs">🔴 Mart</button>
+                        <button onclick="selectHabitPlanet('jupiter')" id="btn-hab-jupiter" class="p-2 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800 text-xs">🟠 Júpiter</button>
+                        <button onclick="selectHabitPlanet('saturn')" id="btn-hab-saturn" class="p-2 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800 text-xs">🪐 Saturn</button>
+                        <button onclick="selectHabitPlanet('ura')" id="btn-hab-ura" class="p-2 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800 text-xs">🔵 Urà</button>
+                        <button onclick="selectHabitPlanet('neptu')" id="btn-hab-neptu" class="p-2 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800 text-xs">🔵 Neptú</button>
+                    </div>
+                    
+                    <div id="habitability-display" class="bg-slate-950 p-5 rounded-xl border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6 min-h-[160px]">
+                        <div class="text-center md:text-left space-y-2">
+                            <h4 class="text-sm font-bold text-slate-400">Pla de Diagnòstic de Sistemes</h4>
+                            <p class="text-xs text-slate-400">Selecciona un planeta per activar l'anàlisi d'habitabilitat espacial.</p>
+                        </div>
+                        <div class="text-center text-5xl">🔭</div>
+                    </div>
+                </div>
+
+                <!-- El Teu Compromís Ecològic -->
+                <div class="bg-gradient-to-r from-emerald-950/40 to-cyan-950/40 border border-emerald-500/30 rounded-2xl p-5 text-slate-100 mt-6">
+                    <h3 class="text-lg font-bold text-emerald-300 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-file-signature"></i> 4. El teu Compromís Oficial!
+                    </h3>
+                    <p class="text-xs text-slate-300 mb-4">Escriu el teu nom i selecciona tres missions que realitzaràs diàriament per rebre el títol oficial de Guardià/ana de la Terra.</p>
+                    
+                    <div class="space-y-3">
+                        <!-- Entrada del nom -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1" for="guardian-name">NOM DE L'ALUMNE/A:</label>
+                            <input id="guardian-name" type="text" placeholder="Escriu el teu nom aquí..." class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-emerald-500">
+                        </div>
+
+                        <!-- Opcions del decàleg -->
+                        <div id="commitment-checkbox-list" class="space-y-2 text-xs">
+                            <label class="flex items-center gap-2 bg-slate-950/40 p-2 rounded-lg border border-slate-800 cursor-pointer">
+                                <input type="checkbox" class="accent-emerald-500" value="Tancar l'aixeta mentre em rento les dents per estalviar aigua dolça.">
+                                <span>Tancaré l'aixeta mentre em rento les dents 🚰</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-slate-950/40 p-2 rounded-lg border border-slate-800 cursor-pointer">
+                                <input type="checkbox" class="accent-emerald-500" value="Apagar el llum i els aparells elèctrics quan no calguin.">
+                                <span>Apagaré el llum quan no em calgui 💡</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-slate-950/40 p-2 rounded-lg border border-slate-800 cursor-pointer">
+                                <input type="checkbox" class="accent-emerald-500" value="Utilitzar carmanyola i ampolla reutilitzable per evitar plàstics.">
+                                <span>Evitaré plàstics d'un sol ús a l'esmorzar 🍎</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-slate-950/40 p-2 rounded-lg border border-slate-800 cursor-pointer">
+                                <input type="checkbox" class="accent-emerald-500" value="Reciclar correctament cadascun dels residus al seu contenidor adequat.">
+                                <span>Reciclaré cada residu al seu contenidor adequat ♻️</span>
+                            </label>
+                            <!-- Noves missions -->
+                            <label class="flex items-center gap-2 bg-slate-950/40 p-2 rounded-lg border border-slate-800 cursor-pointer">
+                                <input type="checkbox" class="accent-emerald-500" value="Aprofitar el paper pels dos costats abans de llençar-lo.">
+                                <span>Aprofitaré el paper pels dos costats abans de llençar-lo 📝</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-slate-950/40 p-2 rounded-lg border border-slate-800 cursor-pointer">
+                                <input type="checkbox" class="accent-emerald-500" value="Anir caminant, en bici o transport públic sempre que pugui.">
+                                <span>Aniré caminant o en patinet/bici quan sigui possible 🚲</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-slate-950/40 p-2 rounded-lg border border-slate-800 cursor-pointer">
+                                <input type="checkbox" class="accent-emerald-500" value="Reutilitzar els envasos vells per fer manualitats divertides.">
+                                <span>Reutilitzaré envasos vells per fer manualitats o jocs 🎨</span>
+                            </label>
+                            <label class="flex items-center gap-2 bg-slate-950/40 p-2 rounded-lg border border-slate-800 cursor-pointer">
+                                <input type="checkbox" class="accent-emerald-500" value="Respectar i cuidar les plantes, os arbres i tots os animals.">
+                                <span>Respectaré i cuidaré les plantes i els animals 🌲</span>
+                            </label>
+                        </div>
+
+                        <!-- Botó per generar certificat -->
+                        <button onclick="generateCertificate()" class="w-full py-2.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-slate-950 font-bold rounded-xl text-xs transition duration-300 flex items-center justify-center gap-1.5 shadow-md">
+                            <i class="fa-solid fa-file-pdf"></i> Signar el Compromís i rebre el Diploma PDF
+                        </button>
+                    </div>
+
+                    <!-- Diploma de la Terra de fallbacks en pantalla -->
+                    <div id="diploma-box" class="mt-4 p-5 bg-slate-900 border-2 border-dashed border-emerald-500 rounded-xl text-center hidden animate-fade-in">
+                        <span class="text-4xl block mb-1">🏆</span>
+                        <h4 class="text-emerald-400 font-bold text-md uppercase">DIPLOMA DE GUARDIÀ/ANA DE LA TERRA</h4>
+                        <p class="text-xs text-slate-300 mt-1">S'atorga com orgull a:</p>
+                        <p id="diploma-name" class="text-xl font-bold text-white my-2 underline decoration-emerald-500 decoration-2"></p>
+                        <p class="text-xs text-slate-400">per comprometre's activament amb la Sostenibilidad del nostre planeta.</p>
+                        <div class="mt-3 flex justify-center gap-2 text-[11px]">
+                            <span class="bg-emerald-950 text-emerald-300 px-2.5 py-1 rounded-full font-bold">Signat: Gaia, la Terra 🌍</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: LA VEU DE GAIA (AI CHATBOT) -->
+            <div id="content-gaia" class="tab-content space-y-6 hidden">
+                <div class="border-b border-slate-800 pb-4">
+                    <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Investiga</span>
+                    <h2 class="text-2xl font-bold text-white mt-1">La veu de Gaia 💬</h2>
+                    <p class="text-slate-400 text-sm mt-1">Fes preguntes lliures o demana consells directament al nostre planeta Terra. Ella té totes les respostes!</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Preguntes suggerides d'exemples infantils -->
+                    <div class="md:col-span-1 space-y-2">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block">Idees de preguntes:</span>
+                        <button onclick="askGaiaPreset('Per què et diuen el planeta blau?')" class="w-full p-2.5 text-xs text-left bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-slate-300 hover:text-white transition">🌍 "Per què et diuen el planeta blau?"</button>
+                        <button onclick="askGaiaPreset('Com es va formar l\'aigua que tens?')" class="w-full p-2.5 text-xs text-left bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-slate-300 hover:text-white transition">💧 "Com es va formar l'aigua que tens?"</button>
+                        <button onclick="askGaiaPreset('Què passa si no reciclem el plàstic?')" class="w-full p-2.5 text-xs text-left bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-slate-300 hover:text-white transition">♻️ "Què passa si no reciclem el plàstic?"</button>
+                        <button onclick="askGaiaPreset('Com s\'ha format la Lluna?')" class="w-full p-2.5 text-xs text-left bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-slate-300 hover:text-white transition">🌙 "Com s'ha format la Lluna?"</button>
+                        <button onclick="askGaiaPreset('Què és la petjada ecològica?')" class="w-full p-2.5 text-xs text-left bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-slate-300 hover:text-white transition">👣 "Què és la petjada ecològica?"</button>
+                    </div>
+
+                    <!-- Screen chat -->
+                    <div class="md:col-span-2 flex flex-col justify-between bg-slate-950 p-4 rounded-2xl border border-slate-800 min-h-[300px]">
+                        <div id="chat-history" class="space-y-3 max-h-56 overflow-y-auto mb-3 text-xs pr-2">
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl">
+                                <span class="font-bold text-emerald-400">Gaia:</span> Hola, petit/a explorador/a! Sóc la Terra, el teu bell planeta. Em pots preguntar tot el que vulguis sobre com cuidar-me, la lluna, l'espai o la vida. Estic desitjant xerrar amb tu! 🌸✨
+                            </div>
+                        </div>
+
+                        <!-- Indicador de càrrega -->
+                        <div id="chat-loading" class="text-xs text-slate-400 italic mb-2 hidden flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-bounce"></span>
+                            <span>Gaia està escrivint la resposta amb el so de la natura...</span>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input id="chat-input" type="text" placeholder="Pregunta'm alguna cosa sobre la Terra..." class="flex-grow bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                            <button onclick="sendToGaia()" class="px-3 py-2 bg-emerald-500 text-slate-950 font-bold rounded-xl text-xs hover:bg-emerald-400 transition">Enviar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Peu de Pàgina -->
+    <footer class="bg-slate-950 border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>© 2026 Projecte "Tenim Planeta B?" - Escola Pare Manyanet Reus. Tot el material és educatiu.</p>
+            <p class="text-emerald-500/80 font-medium">Fem de la Terra un lloc millor 🌿</p>
+        </div>
+    </footer>
+
+    <!-- LOGICA SCRIPT DEL JOC I EXPERIMENTS (Vanilla JS) -->
+    <script>
+        // Gestió de l'API de Gemini per la Veu de Gaia
+        const apiKey = ""; // S'injecta automàticament durant l'execució
+
+        // ==========================================
+        // 🔊 GENERADOR DE SONS SIMPLES AMB WEB AUDIO API (A DALT DE TOT)
+        // ==========================================
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            return audioCtx;
+        }
+
+        function playSynthSound(freq, duration) {
+            try {
+                const ctx = getAudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {
+                // Fallback silenciós si els navegadors bloquegen l'àudio
+            }
+        }
+
+        function playSynthSuccess() {
+            playSynthSound(523.25, 0.1); // Do
+            setTimeout(() => playSynthSound(659.25, 0.1), 100); // Mi
+            setTimeout(() => playSynthSound(783.99, 0.2), 200); // Sol
+        }
+
+        function playSynthFail() {
+            playSynthSound(220, 0.15); // La baix
+            setTimeout(() => playSynthSound(180, 0.2), 150);
+        }
+
+        // Dades globals de diagnòstic i teoria de Medi Natural 3r
+        const capesInfo = {
+            atmosfera: {
+                nom: "L'Atmosfera 🌬️",
+                descripció: "És la capa d'aire invisible que envolta la Terra. Ens dóna l'oxigen que respirem per poder viure i atura els rajos dolents del Sol com si fos un escut magatzem!"
+            },
+            hidrosfera: {
+                nom: "La Hidrosfera 💧",
+                descripció: "Està formada per toda l'aigua del planeta: els oceans, els mars, els rius, els llacs i la neu dels pics mais alts de les muntanyes."
+            },
+            biosfera: {
+                nom: "La Biosfera 🌸🦊",
+                descripció: "És la capa on habitem tots els éssers vius de la Terra: de des les formigues més petites i les plantes fins als arbres gegants i els éssers humans!"
+            },
+            geosfera: {
+                nom: "La Geosfera 🪨🏜️",
+                descripció: "És la part completament sòlida i rocosa de la Terra. Està formada per l'escorça (el terra que trepitgem), el mantell de lava fosa i el nucli de metall líquid roent que hi ha al centre."
+            },
+            mantell: {
+                nom: "El Mantell 🔥 (Part de la Geosfera)",
+                descripció: "És una zone intermèdia sota l'escorça de la Terra on fa tant de calor que les roques estan quasi foses i es mouen lentament com xarop calent."
+            },
+            nucli: {
+                nom: "El Nucli ☀️ (Part profunda de la Geosfera)",
+                descripció: "És le cor del nostre planeta. Està situat just al centre, fet principalment de metall de ferro i està tan increïblement calent com la superfície del mazeix Sol!"
+            }
+        };
+
+        const moonPhasesInfo = {
+            nova: {
+                titol: "Lluna Nova 🌑",
+                desc: "La Lluna està situada entre la Terra i el Sol. La part il·luminada queda de cara al Sol, i per ixa raó des de la Terra no la podem veure. El cel és ben fosc!",
+                clip: "inset(0 100% 0 0)",
+                emoji: "🌑"
+            },
+            creixent: {
+                titol: "Quart Creixent 🌓",
+                desc: "La Lluna s'ha mogut una mica. Ara podem veure una mitja lluna il·luminada en forma de lletra 'D' (creix). Cada dia es veurà una miqueta més gran!",
+                clip: "inset(0 50% 0 0)",
+                emoji: "🌓"
+            },
+            plena: {
+                titol: "Lluna Plena 🌕",
+                desc: "La Terra està situada entre el Sol i la Lluna. Tota la cara de la Lluna que dóna cap a nosaltres rebe la llum directa del Sol. Es veu com un cercle perfecte i brillant!",
+                clip: "inset(0 0% 0 0)",
+                emoji: "🌕"
+            },
+            minvant: {
+                titol: "Quart Minvant 🌗",
+                desc: "La Lluna comença a amagar-se de nou. Des de la Terra només veiem la meitat il·luminada en forma de lletra 'C' (decreix o minva). S'acosta un nou cicle!",
+                clip: "inset(0 0% 0 50%)",
+                emoji: "🌗"
+            }
+        };
+
+        const trashItems = [
+            { emoji: "🍎", name: "Poma (restes de menjar)", correctBin: "organic" },
+            { emoji: "🧴", name: "Ampolla de plàstic buida", correctBin: "envas" },
+            { emoji: "📦", name: "Caixa de cartró plegada", correctBin: "paper" },
+            { emoji: "🍾", name: "Ampolla de vidre buida", correctBin: "vidre" },
+            { emoji: "🍌", name: "Pell de plàtan", correctBin: "organic" },
+            { emoji: "🥫", name: "Llauna de refresc", correctBin: "envas" },
+            { emoji: "📰", name: "Diaris i revistes velles", correctBin: "paper" },
+            { emoji: "🏺", name: "Pot de vidre de tomàquet", correctBin: "vidre" }
+        ];
+
+        const supertestQuestions = [
+            {
+                question: "Quin d'aquests elements que formen part de l'Atmosfera és indispensable perquè puguem respirar?",
+                options: ["L'hidrogen líquid", "L'oxigen gasós", "El diòxid de carboni"],
+                correctIndex: 1,
+                explanation: "L'Atmosfera és la capa invisible d'aire que envolta la Terra, proporcionant-nos oxigen i fent d'escut protector contra el Sol."
+            },
+            {
+                question: "Quina és la capa més sòlida, dura i rocosa del nostre planeta?",
+                options: ["La Hidrosfera", "La Geosfera", "L'Atmosfera"],
+                correctIndex: 1,
+                explanation: "La Geosfera és la part rocosa de la Terra que s'estén des de la superfície on trepitgem fins al centre calent del planeta."
+            },
+            {
+                question: "On es troba toda l'aigua dolça i salada del planeta (oceans, mars, rius i geleres)?",
+                options: ["A l'Atmosfera", "A la Geosfera", "A la Hidrosfera"],
+                correctIndex: 2,
+                explanation: "La Hidrosfera està formada per toda l'aigua de la Terra, tant si es troba en estat líquid, gasós o en estat sòlid de gel."
+            },
+            {
+                question: "Quina capa de la Terra està constituïda per tots els éssers vius (plantes, animals i humans)?",
+                options: ["La Biosfera", "L'Atmosfera", "La Geosfera"],
+                correctIndex: 0,
+                explanation: "La Biosfera és el conjunt de tots els éssers vius que habiten la Terra i els espais on se desenvolupa la seva vida."
+            },
+            {
+                question: "Quant de temps triga exactament la Terra a fer un gir de Rotació sencer sobre si mateixa?",
+                options: ["365 dies (1 any)", "24 hores (1 dia)", "30 dies (1 mes)"],
+                correctIndex: 1,
+                explanation: "El moviment de Rotació és el gir de la Terra sobre el seu propi eix de dalt a baix i triga 24 hores (1 dia), originant el dia i la nit."
+            },
+            {
+                question: "Quin moviment de la Terra al voltant del Sol triga 365 dies (1 any sencer) a completar-se?",
+                options: ["La Rotació", "La Traslació", "L'Òrbita llunar"],
+                correctIndex: 1,
+                explanation: "La Traslació és el viatge de la Terra fent una el·lipse al voltant de l'estrella del Sol. Triga exactament 1 any (365 dies)."
+            },
+            {
+                question: "Per què tenim les estacions de l'any (primavera, estiu, tardor i hivern)?",
+                options: ["Per l'òrbita de la lluna", "Perquè el Sol brilla mais fort a l'estiu", "A causa de la inclinació de l'eix de la Terra durant la traslació"],
+                correctIndex: 2,
+                explanation: "Com que la Terra està inclinada 23.5º, a mesura que fa la traslació, un hemisferi rebre els rajos de Sol mais directes (estiu) i l'altre més inclinats (hivern)."
+            },
+            {
+                question: "Quin cos celeste es col·loca al mig del Sol i la Terra durant un eclipsi de Sol?",
+                options: ["La Lluna", "Mart", "L'estrella polar"],
+                correctIndex: 0,
+                explanation: "Durant un eclipsi de Sol, la Lluna s'interposa directament entre la Terra i el Sol, amagant-nos la seva llum parcial o totalment."
+            },
+            {
+                question: "Què es col·loca al mig del Sol i la Lluna per crear la projecció de l'eclipsi llunar?",
+                options: ["La Terra", "Un meteorit", "Un nou molt gran de pols"],
+                correctIndex: 0,
+                explanation: "L'eclipsi de Lluna es produeix quan la Terra es col·loca entre el Sol i la Lluna, projectant la seva pròpia ombra gegant sobre la superfície llunar."
+            },
+            {
+                question: "Per què la Lluna es veu de color vermell fosc o 'Lluna de Sang' durant un eclipsi total de Lluna?",
+                options: ["Perquè s'omple de foc volcànic", "Perquè l'atmosfera de la Terra desvia una mica de llum vermella del Sol cap a ella", "Perquè canvia de piel en entrar a la foscor"],
+                correctIndex: 1,
+                explanation: "La llum del Sol travessa l'atmosfera de la Terra, que filtra tots els colors excepte el vermell-coure, desviant-lo cap a la Lluna."
+            }
+        ];
+
+        const bloc2Questions = [
+            {
+                question: "1. Quin és el planeta més proper al Sol?",
+                options: ["Venus", "Mercuri", "Mart"],
+                correctIndex: 1,
+                explanation: "Mercuri és el planeta més proper al Sol. Com que no té gairebé atmosfera, fa una calor extrema de dia i un fred polar de nit."
+            },
+            {
+                question: "2. Quin planeta té un efecte d'hivernacle extrem que el converteix en el més calent (465 °C)?",
+                options: ["Venus", "Júpiter", "Mart"],
+                correctIndex: 0,
+                explanation: "Venus té una atmosfera de diòxid de carboni xant espessa que atrapa la calor del Sol com un autèntic forn."
+            },
+            {
+                question: "3. Per què és conegut Mart com el 'Planeta Vermell'?",
+                options: ["Perquè té molts volcans de lava activa", "Pel ferro oxidat de la seva superfície", "Perquè el seu cel sempre és vermell"],
+                correctIndex: 1,
+                explanation: "Mart està cobert d'òxid de ferro (rovell), cosa que li dóna aquest color vermell xant característic vist des de l'espai."
+            },
+            {
+                question: "4. Quin és el planeta més gran i massiu de tot el nostre Sistema Solar?",
+                options: ["Júpiter", "Saturn", "La Terra"],
+                correctIndex: 0,
+                explanation: "Júpiter és un gegant de gas gegantí. Dins seu hi cabrien més d'un miler de Terres!"
+            },
+            {
+                question: "5. De què estan fets els anells espectaculars del planeta Saturn?",
+                options: ["De pols d'or brillant", "De trossos de gel, roques i pols", "De gasos molt calents"],
+                correctIndex: 1,
+                explanation: "Els preciosos anells de Saturn estan forman-se per milions de fragments de gel d'aigua i restes de roques espacials."
+            },
+            {
+                question: "6. Quina curiositat té el moviment de rotació del gegant de gel Urà?",
+                options: ["Gira gairebé completament de costat", "Gira molt més ràpid que cap altre", "No gira mai sobre si mateix"],
+                correctIndex: 0,
+                explanation: "Urà està inclinat gairebé 98 graus, el que significa que gira de costat, com si fos una pilota rodolant sobre la seva òrbita."
+            },
+            {
+                question: "7. Quin és el planeta més allunyat del Sol al nostre Sistema Solar?",
+                options: ["Urà", "Neptú", "Mart"],
+                correctIndex: 1,
+                explanation: "Neptú és l'últm dels vuit planetes del Sistema Solar. És blau profund, gélid i té els vents més forts de tots."
+            },
+            {
+                question: "8. Què hi ha exactament al centre del nostre Sistema Solar?",
+                options: ["La Terra", "El Sol", "La Lluna"],
+                correctIndex: 1,
+                explanation: "El Sol és una estrella de mida mitjana situada al centre de tot. Tots els planetes giren al seu voltant."
+            },
+            {
+                question: "9. Quants planetes giren al voltant del Sol al nostre Sistema Solar?",
+                options: ["7 planetes", "8 planetes", "9 planetes"],
+                correctIndex: 1,
+                explanation: "Al nostre Sistema Solar hi ha exactament 8 planetes: Mercuri, Venus, Terra, Mart, Júpiter, Saturn, Urà i Neptú."
+            },
+            {
+                question: "10. De què estan fets principalment els planetes gegants d'els planetes com Júpiter o Saturn?",
+                options: ["De roques dures de silici", "De gasos de colors sense superfície sòlida", "D'aigua líquida congelada"],
+                correctIndex: 1,
+                explanation: "Júpiter i Saturn s'anomenen gegants gasosos. No tenen un terra sòlid com la Terra on poder aterrar!"
+            }
+        ];
+
+        const planetesInfo = {
+            sol: {
+                nom: "El Sol ☀️",
+                curiositat: "El Sol és en realitat una estrella gegant i brillant! És tan gran que dins d'ell hi podrien cabre més d'un milion de planetes Terres junts. Ell ens dóna tota la llum i escalfor que necessitem per viure.<br><br>" +
+                            "<strong>🌡️ Temperatura:</strong> Fa un calor increïble, uns 5.500 °C a la superfície!<br>" +
+                            "<strong>💨 Respirar:</strong> No es pot respirar gens! Està fet de gasos súper calents com l'hidrogen.<br>" +
+                            "<strong>🌱 Habitabilitat:</strong> És totalment inhabitable. Qualsevol nau es desintegraria abans d'arribar-hi."
+            },
+            mercuri: {
+                nom: "Mercuri 🌑",
+                curiositat: "És el planeta més de prop al Sol. De dia fa tanta calor que es podria desfer el plom, de nit fa un fred gelat increïble perquè gairebé no té atmosfera!<br><br>" +
+                            "<strong>🌡️ Temperatura:</strong> De dia arriba a 430 °C, de nit baixa fins a -180 °C!<br>" +
+                            "<strong>💨 Respirar:</strong> No té aire ni oxigen per poder respirar.<br>" +
+                            "<strong>🌱 Habitabilitat:</strong> Inhabitable. Cap persona o planta hi sobreviuria als seus canvis de clima."
+            },
+            venus: {
+                nom: "Venus 🟡",
+                curiositat: "Es el planeta més brillant del cel a la nit! Està cobert de núvols molt gruixuts de verí que atrapen la calor del Sol, fent d'ell el planeta més calent del Sistema Solar.<br><br>" +
+                            "<strong>🌡️ Temperatura:</strong> Fa un calor constant de gairebé 465 °C de dia i de nit!<br>" +
+                            "<strong>💨 Respirar:</strong> Impossible de respirar. El seu aire és tòxic i asfixiant.<br>" +
+                            "<strong>🌱 Habitabilitat:</strong> Inhabitable. No hi ha aigua líquida i fa tanta escalfor que és impossible viure-hi."
+            },
+            terra: {
+                nom: "La Terra 🌍",
+                curiositat: "L'únic lloc del cosmos on sabem del cert que hi ha vida! Està coberta de mars d'aigua líquida verda i blava i disposa d'una atmosfera amb l'oxigen ideal per a nosaltres.<br><br>" +
+                            "<strong>🌡️ Temperatura:</strong> Molt suau i agradable! Mitjana d'uns 15 °C.<br>" +
+                            "<strong>💨 Respirar:</strong> Sí! L'atmosfera és rica en oxigen per respirar de forma perfecta.<br>" +
+                            "<strong>🌱 Habitabilitat:</strong> Es habitable de forma excel·lent! És la nostra única llar a l'univers."
+            },
+            mart: {
+                nom: "Mart 🔴",
+                curiositat: "Anomenat el 'planeta vermell' perquè el seu terra està ple de ferro oxidat de color vermellós. Té el volcà més gran de tot el sistema solar: el Mont Olimp!<br><br>" +
+                			"<strong>🌡️ Temperatura:</strong> Molt fred! Mitjana d'uns -60 °C.<br>" +
+                            "<strong>💨 Respirar:</strong> Pràcticament impossible. El seu aire té diòxid de carboni i gairebé no té oxigen.<br>" +
+                            "<strong>🌱 Habitabilitat:</strong> Actualment inhabitable, tot i que els científics hi busquen bacteris antics!"
+            },
+            jupiter: {
+                nom: "Júpiter 🟠",
+                curiositat: "És el gegant més gros del sistema solar! Està fet totalment de gasos i tempestes ferotges, com la seva Gran Taca Vermella que és una tempesta activa desde fa segles.<br><br>" +
+                            "<strong>🌡️ Temperatura:</strong> Fa moltíssim fred, uns -110 °C.<br>" +
+                            "<strong>💨 Respirar:</strong> No es pot respirar gens. L'atmosfera té gasos verinosos.<br>" +
+                            "<strong>🌱 Habitabilitat:</strong> Inhabitable. No té ni tan sols una superfície sòlida on poder aterrar!"
+            },
+            saturn: {
+                nom: "Saturn 🪐",
+                curiositat: "Sorprenent per les seves joies: uns anells molt fins fets de milions de trossos de gel i pedres espacials que giren ràpidament al seu voltant.<br><br>" +
+                            "<strong>🌡️ Temperatura:</strong> Extremadament fred, uns -140 °C.<br>" +
+                            "<strong>💨 Respirar:</strong> No es pot respirar en absolut.<br>" +
+                            "<strong>🌱 Habitabilitat:</strong> Inhabitable. És una bola gegant de gasos gélids."
+            },
+            ura: {
+                nom: "Urà 🔵",
+                curiositat: "Aquest gegant de gel té una curiositat molt divertida: gira gairebé completament de costat, com si estigués rodolant sobre la seva òrbita espacial!<br><br>" +
+                            "<strong>🌡️ Temperatura:</strong> El planeta més gélid, gairebé -220 °C!<br>" +
+                            "<strong>💨 Respirar:</strong> No hi ha oxigen disponible per respirar.<br>" +
+                            "<strong>🌱 Habitabilitat:</strong> Inhabitable. Qualsevol ésser viu s'hi congelaria a l'instant."
+            },
+            neptu: {
+                nom: "Neptú 🔵",
+                curiositat: "És el planeta més allunyat del Sol i està fet de gasos de color blau molt profund. Allà hi bufen os vents mais forts de tot el nostre cel.<br><br>" +
+                            "<strong>🌡️ Temperatura:</strong> Glaçat, uns -200 °C de mitjana.<br>" +
+                            "<strong>💨 Respirar:</strong> Tampoc es pot respirar. El seu aire és metà gasós.<br>" +
+                            "<strong>🌱 Habitabilitat:</strong> Inhabitable. Els seus vents huracanats i fred extrem impedeixen la vida."
+            }
+        };
+
+        const habitabilitatPlanetes = {
+            mercuri: {
+                nom: "Mercuri",
+                emoji: "🌑",
+                aigua: "No ❌ (S'evapora a l'instant)",
+                aire: "No ❌ (Gairebé sense atmosfera)",
+                temp: "Extrema 🌡️ (De -180 °C a 430 °C)",
+                hab: false,
+                desc: "Mercuri és massa proper al Sol. No té atmosfera per frenar la calor abrasadora del dia ni el fred absolut de la nit. Viure-hi és impossible!"
+            },
+            venus: {
+                nom: "Venus",
+                emoji: "🟡",
+                aigua: "No ❌ (Fa massa calor)",
+                aire: "No ❌ (Atmosfera de verí súper densa)",
+                temp: "Infern 🌡️ (Uns 465 °C constants)",
+                hab: false,
+                desc: "Venus té una atmosfera verinosa que aixafa qualsevol cosa amb una pressió gegant i temperatures que fondrien el plom. Totalment hostil!"
+            },
+            terra: {
+                nom: "La Terra",
+                emoji: "🌍",
+                aigua: "Sí, abundant! 💧 (Mars, rius i pluja)",
+                aire: "Sí! 🌬️ (Atmosfera d'oxigen ideal)",
+                temp: "Perfecta 🌱 (Mitjana de 15 °C)",
+                hab: true,
+                desc: "La Terra té la distància perfecta al Sol, aigua de sobres per beure i créixer, i l'oxigen que necessitem per respirar. ÉS L'ÚNIC PLANETA HABITABLE de tot el Sistema Solar, hem de protegir la nostra llar!"
+            },
+            mart: {
+                nom: "Mart",
+                emoji: "🔴",
+                aigua: "No ❌ (Només gel als pols)",
+                aire: "No ❌ (Atmosfera molt fina de diòxid de carboni)",
+                temp: "Molt freda ❄️ (Mitjana de -60 °C)",
+                hab: false,
+                desc: "Mart és un desert de pols vermella gélida. Encara que té gel als pols, gairebé no té oxigen en l'aire. Sinó fos pel vestit espacial, moririem a l'instant!"
+            },
+            jupiter: {
+                nom: "Júpiter",
+                emoji: "🟠",
+                aigua: "No ❌ (Està fet de gas)",
+                aire: "No ❌ (Atmosfera tòxica d'heli i hidrogen)",
+                temp: "Gelada ❄️ (Uns -110 °C)",
+                hab: false,
+                desc: "Júpiter no té ni tan sols una superfície sòlida on poder recolzar els peus! És una enorme bola de gasos tòxics sacsejada per tempestes huracanades."
+            },
+            saturn: {
+                nom: "Saturn",
+                emoji: "🪐",
+                aigua: "No ❌ (Gasos i gel flotant)",
+                aire: "No ❌ (Atmosfera tòxica)",
+                temp: "Fred extrem ❄️ (Uns -140 °C)",
+                hab: false,
+                desc: "Saturn és un gegant gasós fred i gélid. No té terra sòlid i les seves tempestes farien impossible construir qualsevol colònia humana."
+            },
+            ura: {
+                nom: "Urà",
+                emoji: "🔵",
+                aigua: "No ❌ (Només gel extrem profund)",
+                aire: "No ❌ (Heli, hidrogen i metà)",
+                temp: "Congelador ❄️ (Gairebé -220 °C)",
+                hab: false,
+                desc: "Urà és una bola de gasos gelats a gairebé el zero absolut. La foscor i el fred extrem impedeixen qualsevol opció de vida."
+            },
+            neptu: {
+                nom: "Neptú",
+                emoji: "🔵",
+                aigua: "No ❌ (Cervell de gel tòxic)",
+                aire: "No ❌ (Atmosfera de metà tòxica)",
+                temp: "Glaçat ❄️ (Uns -200 °C)",
+                hab: false,
+                desc: "A Neptú hi bufen els vents més destructors i ràpids del Sistema Solar en un ambient glaçat i letal. És absolutament inhabitable!"
+            }
+        };
+
+        const monthsOfYear = [
+            "Desembre (Solstici d'Hivern HN)", "Gener", "Febrer", 
+            "Març (Equinocci de Primavera HN)", "Abril", "Maig", 
+            "Juny (Solstici d'Estiu HN)", "Juliol", "Agost", 
+            "Setembre (Equinocci de Tardor HN)", "Octubre", "Novembre"
+        ];
+
+        // Variables globals de control d'òrbita de la Terra
+        let orbitInterval = null;
+        let orbitAngle = 180; // Comença per defecte a Juny (180 graus)
+        let isOrbitPlaying = true;
+
+        // Variables globals de control dels Eclipsis
+        let currentEclipseMode = "sol"; // "sol", "lluna", o "normal"
+        let eclipseSliderVal = -80;
+        let eclipseInterval = null;
+        let isEclipseAnimating = false;
+
+        // Progrés de l'aprenentatge
+        let completedSections = { bloc1: false, bloc2: false, bloc3: false };
+
+        // Dades del test de l'alumne del Bloc 1 (Terra i Lluna)
+        let currentSuperTestIdx = 0;
+        let supertestScore = 0;
+
+        // Dades del test de l'alumne del Bloc 2 (Sistema Solar)
+        let currentBloc2QuizIdx = 0;
+        let bloc2QuizScore = 0;
+
+        // Variables de posicionament dels planetes (Joc Bloc 2)
+        let correctOrder = ['Mercuri', 'Venus', 'Terra', 'Mart', 'Júpiter', 'Saturn', 'Urà', 'Neptú'];
+        let currentGameState = [...correctOrder].sort(() => Math.random() - 0.5);
+        let selectedIndex = null;
+
+        // Joc de reciclatge (Bloc 3)
+        let activeTrashIndex = 0;
+
+        // Variables globals d'habitabilitat (Bloc 3)
+        let selectedHabitPlanetKey = null;
+        let analyzedPlanetsSet = new Set();
+
+        // Funció per fer peticions a Gemini amb el seu retard i backoff exponencial
+        async function fetchGemini(userQuery) {
+            const systemPrompt = "Ets Gaia, la personificació amable del planeta Terra. Respon a les preguntes d'alumnes de 3r de primària (8-9 anys) de manera molt entenedora, senzilla, propera i encoratjadora en català. Utilitza molts símbols, emojis de natura i demana'ls sempre que et cuidin de manera fàcil. Evita respostes demanant massa temps, màxim un o dos paràgrafs estructurats i clars. Informa al final d'algunes respostes que aquesta eina s'ha creat en col·laboració amb una intel·ligència artificial (IA).";
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            let retries = 5;
+            let delay = 1000;
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "Vaja! Sembla que m'he quedat una mica cansada. Torna-me-ho a preguntar!";
+                        // Neteja l'anotació o parts amb asteriscs de format
+                        return rawText.replace(/\*/g, '');
+                    }
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                }
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2; 
+            }
+            throw new Error("Tots els intents han fallat.");
+        }
+
+        // 1. Navegació dels blocs de treball
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left font-medium whitespace-nowrap transition-all duration-300 bg-slate-800 text-slate-300 hover:bg-slate-700";
+            });
+
+            const contentBlock = document.getElementById(`content-${tabId}`);
+            if (contentBlock) contentBlock.classList.remove('hidden');
+            
+            const targetBtn = document.getElementById(`btn-${tabId}`);
+            if (targetBtn) {
+                targetBtn.className = "tab-btn w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left font-medium whitespace-nowrap transition-all duration-300 bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/10";
+            }
+
+            updateOverallProgress();
+        }
+
+        function updateOverallProgress() {
+            let score = 15; 
+            if (completedSections.bloc1) score += 30;
+            if (completedSections.bloc2) score += 25;
+            if (completedSections.bloc3) score += 30;
+            const bar = document.getElementById('progressBar');
+            if (bar) bar.style.width = `${score}%`;
+        }
+
+        // 2. Bloc 1: Lògica de les capes
+        function showLayerInfo(layerKey) {
+            const info = capesInfo[layerKey];
+            const display = document.getElementById('layer-card');
+            if (display && info) {
+                display.innerHTML = `
+                    <h4 class="text-emerald-400 font-bold text-lg">${info.nom}</h4>
+                    <p class="text-xs text-slate-200 mt-2 leading-relaxed">${info.descripció}</p>
+                `;
+            }
+            playSynthSound(300, 0.1);
+        }
+
+        // Lògica de les fases de la lluna
+        function selectMoonPhase(phaseKey) {
+            ['nova', 'creixent', 'plena', 'minvant'].forEach(k => {
+                const btn = document.getElementById(`btn-phase-${k}`);
+                if (btn) {
+                    btn.className = "py-2.5 px-3 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-300 hover:text-white transition-all";
+                }
+            });
+
+            const activeBtn = document.getElementById(`btn-phase-${phaseKey}`);
+            if (activeBtn) {
+                activeBtn.className = "py-2.5 px-3 bg-slate-900 border-2 border-amber-500 text-xs font-bold text-amber-200 transition-all shadow-md shadow-amber-500/10";
+            }
+
+            const data = moonPhasesInfo[phaseKey];
+            const lightDiv = document.getElementById('moon-phase-light');
+            const emojiSpan = document.getElementById('moon-phase-emoji');
+            const titleEl = document.getElementById('moon-phase-title');
+            const descEl = document.getElementById('moon-phase-desc');
+
+            if (lightDiv && emojiSpan && titleEl && descEl) {
+                lightDiv.style.clipPath = data.clip;
+                emojiSpan.innerText = data.emoji;
+                titleEl.innerText = data.titol;
+                descEl.innerText = data.desc;
+                
+                emojiSpan.style.transform = "scale(1.2) rotate(15deg)";
+                setTimeout(() => {
+                    emojiSpan.style.transform = "scale(1) rotate(0deg)";
+                }, 300);
+            }
+            playSynthSound(380, 0.08);
+        }
+
+        // 3. Simulador de moviment orbital (Translació)
+        function startOrbitSimulation() {
+            clearInterval(orbitInterval);
+            orbitInterval = setInterval(() => {
+                if (isOrbitPlaying) {
+                    orbitAngle = (orbitAngle + 1) % 360;
+                    const slider = document.getElementById('orbit-slider');
+                    if (slider) slider.value = orbitAngle;
+                    updateVisualOrbit(orbitAngle);
+                }
+            }, 60);
+        }
+
+        function toggleOrbitPlay() {
+            isOrbitPlaying = !isOrbitPlaying;
+            const btn = document.getElementById('btn-play-orbit');
+            if (btn) {
+                if (isOrbitPlaying) {
+                    btn.innerHTML = '<i class="fa-solid fa-pause"></i> Pausa';
+                    playSynthSound(450, 0.1);
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-play"></i> Reprodueix';
+                    playSynthSound(350, 0.1);
+                }
+            }
+        }
+
+        function manualOrbitControl(val) {
+            isOrbitPlaying = false;
+            const btn = document.getElementById('btn-play-orbit');
+            if (btn) btn.innerHTML = '<i class="fa-solid fa-play"></i> Reprodueix';
+            orbitAngle = parseInt(val);
+            updateVisualOrbit(orbitAngle);
+        }
+
+        function snapToMonth(angle) {
+            isOrbitPlaying = false;
+            const btn = document.getElementById('btn-play-orbit');
+            if (btn) btn.innerHTML = '<i class="fa-solid fa-play"></i> Reprodueix';
+            orbitAngle = angle;
+            const slider = document.getElementById('orbit-slider');
+            if (slider) slider.value = angle;
+            updateVisualOrbit(orbitAngle);
+            playSynthSound(500, 0.08);
+        }
+
+        function updateVisualOrbit(angle) {
+            const earthGroup = document.getElementById('svg-earth-group');
+            const rayLine = document.getElementById('svg-solar-ray');
+            const monthText = document.getElementById('active-month-name');
+            const hnSeason = document.getElementById('hn-interactive-season');
+            const hsSeason = document.getElementById('hs-interactive-season');
+            const explText = document.getElementById('explanation-interactive-text');
+
+            if (!earthGroup || !rayLine || !monthText || !hnSeason || !hsSeason || !explText) {
+                return;
+            }
+
+            const angleRad = (angle * Math.PI) / 180;
+            const earthX = 200 + 140 * Math.cos(angleRad);
+            const earthY = 100 + 60 * Math.sin(angleRad);
+
+            earthGroup.setAttribute('transform', `translate(${earthX}, ${earthY})`);
+            rayLine.setAttribute('x2', earthX);
+            rayLine.setAttribute('y2', earthY);
+
+            const monthIdx = Math.floor(angle / 30) % 12;
+            monthText.innerText = `Mes actual: ${monthsOfYear[monthIdx]}`;
+
+            if (angle >= 135 && angle < 225) {
+                hnSeason.innerHTML = "Estiu ☀️ <br>(Rajos molt directes i calents)";
+                hsSeason.innerHTML = "Hivern ❄️ <br>(Rajos molt inclinats i freds)";
+                explText.innerText = "L'Hemisferi Nord està encarat cap al Sol! Per això fa més calor i els days són molt molt llargs.";
+            } else if (angle >= 315 || angle < 45) {
+                hnSeason.innerHTML = "Hivern ❄️ <br>(Rajos inclinats, fa fred)";
+                hsSeason.innerHTML = "Estiu ☀️ <br>(Rajos directes, fa calor)";
+                explText.innerText = "L'Hemisferi Nord ara s'inclina enfora del Sol. Arriba menys llum, fa més fred i els dies són curts.";
+            } else if (angle >= 45 && angle < 135) {
+                hnSeason.innerHTML = "Primavera 🌱 <br>(Temperatura suau)";
+                hsSeason.innerHTML = "Tardor 🍂 <br>(Les fulles cauen)";
+                explText.innerText = "Els dos hemisferis reben la mateixa quantitat de llum solar. Comença el bon temps al Nord!";
+            } else {
+                hnSeason.innerHTML = "Tardor 🍂 <br>(Comença a refrescar)";
+                hsSeason.innerHTML = "Primavera 🌱 <br>(Flors i temperatures suaus)";
+                explText.innerText = "Equinocci de setembre! La llum es reparteix per igual. Els dies i les nits duren el memoix.";
+            }
+        }
+
+        // ==========================================
+        // GESTIÓ DELS ECLIPSIS
+        // ==========================================
+        function setEclipseMode(mode) {
+            currentEclipseMode = mode;
+            isEclipseAnimating = false;
+            clearInterval(eclipseInterval);
+            
+            // Actualització d'estils dels botons
+            const btnSol = document.getElementById('btn-eclipse-sol');
+            const btnLluna = document.getElementById('btn-eclipse-lluna');
+            const btnNormal = document.getElementById('btn-eclipse-normal');
+
+            if (btnSol && btnLluna && btnNormal) {
+                btnSol.className = "p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-400 transition-all hover:text-white";
+                btnLluna.className = "p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-400 transition-all hover:text-white";
+                btnNormal.className = "p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-400 transition-all hover:text-white";
+
+                const activeBtn = document.getElementById(`btn-eclipse-${mode}`);
+                if (activeBtn) {
+                    if (mode === 'sol') {
+                        activeBtn.className = "p-2.5 rounded-xl bg-slate-900 border-2 border-yellow-500 text-xs font-bold text-white shadow-lg shadow-yellow-500/10";
+                    } else if (mode === 'lluna') {
+                        activeBtn.className = "p-2.5 rounded-xl bg-slate-900 border-2 border-purple-500 text-xs font-bold text-white shadow-lg shadow-purple-500/10";
+                    } else {
+                        activeBtn.className = "p-2.5 rounded-xl bg-slate-900 border-2 border-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-500/10";
+                    }
+                }
+            }
+
+            const playBtn = document.getElementById('btn-play-eclipse');
+            if (playBtn) playBtn.innerHTML = '<i class="fa-solid fa-play"></i> Anima l\'Eclipsi';
+
+            // Reiniciar lliscador al principi i actualitzar
+            eclipseSliderVal = -80;
+            const slider = document.getElementById('eclipse-slider-control');
+            if (slider) slider.value = -80;
+
+            updateEclipseVisuals(eclipseSliderVal);
+            playSynthSound(320, 0.1);
+        }
+
+        function manualEclipseControl(val) {
+            isEclipseAnimating = false;
+            clearInterval(eclipseInterval);
+            const playBtn = document.getElementById('btn-play-eclipse');
+            if (playBtn) playBtn.innerHTML = '<i class="fa-solid fa-play"></i> Anima l\'Eclipsi';
+            
+            eclipseSliderVal = parseInt(val);
+            updateEclipseVisuals(eclipseSliderVal);
+        }
+
+        function toggleEclipseAnimation() {
+            const playBtn = document.getElementById('btn-play-eclipse');
+            if (isEclipseAnimating) {
+                isEclipseAnimating = false;
+                clearInterval(eclipseInterval);
+                if (playBtn) playBtn.innerHTML = '<i class="fa-solid fa-play"></i> Anima l\'Eclipsi';
+                playSynthSound(300, 0.1);
+            } else {
+                isEclipseAnimating = true;
+                if (playBtn) playBtn.innerHTML = '<i class="fa-solid fa-pause"></i> Pausa';
+                playSynthSound(450, 0.1);
+                
+                // Si ja està gairebé al final, reiniciem al principi
+                if (eclipseSliderVal >= 90) {
+                    eclipseSliderVal = -100;
+                }
+
+                clearInterval(eclipseInterval);
+                eclipseInterval = setInterval(() => {
+                    eclipseSliderVal += 2;
+                    if (eclipseSliderVal > 100) {
+                        eclipseSliderVal = 100;
+                        isEclipseAnimating = false;
+                        clearInterval(eclipseInterval);
+                        if (playBtn) playBtn.innerHTML = '<i class="fa-solid fa-play"></i> Anima l\'Eclipsi';
+                        playSynthSound(550, 0.15);
+                    }
+                    const slider = document.getElementById('eclipse-slider-control');
+                    if (slider) slider.value = eclipseSliderVal;
+                    updateEclipseVisuals(eclipseSliderVal);
+                }, 40);
+            }
+        }
+
+        function updateEclipseVisuals(val) {
+            const spaceMoon = document.getElementById('svg-eclipse-moon');
+            const spaceEarth = document.getElementById('svg-eclipse-earth');
+            const shadowCone = document.getElementById('svg-eclipse-cone');
+            const labelMid = document.getElementById('lbl-space-mid');
+            const labelEnd = document.getElementById('lbl-space-end');
+
+            const viewSkyBg = document.getElementById('view-sky-bg');
+            const viewCorona = document.getElementById('view-corona');
+            const viewSun = document.getElementById('view-sun');
+            const viewEclipsingBody = document.getElementById('view-eclipsing-body');
+            const viewMoon = document.getElementById('view-moon');
+            const viewEarthShadow = document.getElementById('view-earth-shadow');
+            const statusLabel = document.getElementById('lbl-view-status');
+            const explanationLabel = document.getElementById('lbl-eclipse-explanation');
+
+            if (!spaceMoon || !spaceEarth || !shadowCone || !viewSkyBg || !viewCorona || !viewSun || !viewEclipsingBody || !viewMoon || !viewEarthShadow || !statusLabel || !explanationLabel || !labelMid || !labelEnd) {
+                return;
+            }
+
+            // Normalització del progrés per l'òrbita de l'espai
+            if (currentEclipseMode === 'sol') {
+                labelMid.innerText = "Lluna";
+                labelEnd.innerText = "Terra";
+                
+                const earthX = 300;
+                const earthY = 75;
+                const moonX = 180 + (val * 0.7);
+                const moonY = 75 - (val * 0.12);
+
+                spaceEarth.setAttribute('transform', `translate(${earthX}, ${earthY})`);
+                spaceMoon.setAttribute('transform', `translate(${moonX}, ${moonY})`);
+
+                shadowCone.setAttribute('opacity', '1');
+                shadowCone.setAttribute('points', `40,65 ${moonX},${moonY - 4} ${earthX},${75 + (val * 0.25)} ${moonX},${moonY + 4}`);
+
+                viewSun.setAttribute('opacity', '1');
+                viewMoon.setAttribute('opacity', '0');
+                viewEarthShadow.setAttribute('opacity', '0');
+
+                const viewMoonX = 50 + (val * 0.5);
+                viewEclipsingBody.setAttribute('cx', viewMoonX);
+                viewEclipsingBody.setAttribute('cy', '50');
+
+                const distToCenter = Math.abs(val);
+
+                if (distToCenter < 6) {
+                    viewSkyBg.setAttribute('fill', '#02020a');
+                    viewCorona.setAttribute('opacity', '1');
+                    statusLabel.innerText = "🚨 Eclipsi Solar Total! Es fa de nit! 🌑";
+                    explanationLabel.innerText = "La Lluna tapa completament el Sol!";
+                    if (val === 0) playSynthSound(600, 0.05);
+                } else if (distToCenter < 35) {
+                    const opacityPercent = (35 - distToCenter) / 35;
+                    viewSkyBg.setAttribute('fill', `rgb(${Math.round(2 - (2 * opacityPercent))}, ${Math.round(6 - (6 * opacityPercent))}, ${Math.round(23 - (15 * opacityPercent))})`);
+                    viewCorona.setAttribute('opacity', '0');
+                    statusLabel.innerText = "⛅ Eclipsi Solar Parcial!";
+                    explanationLabel.innerText = "La Lluna ja comença a tapar la llum.";
+                } else {
+                    viewSkyBg.setAttribute('fill', '#0ea5e9');
+                    viewCorona.setAttribute('opacity', '0');
+                    statusLabel.innerText = "Sol normal de dia ☀️";
+                    explanationLabel.innerText = "La Lluna encara no s'ha alineat.";
+                }
+
+            } else if (currentEclipseMode === 'lluna') {
+                labelMid.innerText = "Terra";
+                labelEnd.innerText = "Lluna";
+
+                const earthX = 180;
+                const earthY = 75;
+                const moonX = 300 + (val * 0.6);
+                const moonY = 75 - (val * 0.08);
+
+                spaceEarth.setAttribute('transform', `translate(${earthX}, ${earthY})`);
+                spaceMoon.setAttribute('transform', `translate(${moonX}, ${moonY})`);
+
+                shadowCone.setAttribute('opacity', '1');
+                shadowCone.setAttribute('points', `40,55 ${earthX},${earthY - 14} 400,105 400,45 ${earthX},${earthY + 14}`);
+
+                viewSun.setAttribute('opacity', '0');
+                viewCorona.setAttribute('opacity', '0');
+                viewEclipsingBody.setAttribute('cx', '-30');
+                viewMoon.setAttribute('opacity', '1');
+                viewEarthShadow.setAttribute('opacity', '1');
+
+                viewSkyBg.setAttribute('fill', '#020412');
+
+                const shadowX = 50 + (val * 0.4); 
+                viewEarthShadow.setAttribute('cx', shadowX);
+
+                const distToCenter = Math.abs(val);
+
+                if (distToCenter < 12) {
+                    viewMoon.setAttribute('fill', '#991b1b');
+                    statusLabel.innerText = "🔴 Eclipsi Llunar! Lluna de Sang!";
+                    explanationLabel.innerText = "La Lluna entra a l'ombra de la Terra.";
+                } else if (distToCenter < 40) {
+                    viewMoon.setAttribute('fill', '#cbd5e1');
+                    statusLabel.innerText = "🌓 Eclipsi Llunar Parcial";
+                    explanationLabel.innerText = "L'ombra de la Terra comença a cobrir-la.";
+                } else {
+                    viewMoon.setAttribute('fill', '#f8fafc');
+                    statusLabel.innerText = "Lluna Plena brillant 🌕";
+                    explanationLabel.innerText = "La Lluna està fora de l'ombra.";
+                }
+
+            } else {
+                labelMid.innerText = "Lluna (Dalt)";
+                labelEnd.innerText = "Terra";
+
+                const earthX = 260;
+                const earthY = 75;
+                const moonX = 180 + (val * 0.5);
+                const moonY = 30;
+
+                spaceEarth.setAttribute('transform', `translate(${earthX}, ${earthY})`);
+                spaceMoon.setAttribute('transform', `translate(${moonX}, ${moonY})`);
+
+                shadowCone.setAttribute('opacity', '0');
+
+                viewSun.setAttribute('opacity', '0');
+                viewCorona.setAttribute('opacity', '0');
+                viewEclipsingBody.setAttribute('cx', '-30');
+                viewMoon.setAttribute('opacity', '1');
+                viewMoon.setAttribute('fill', '#f8fafc');
+                viewEarthShadow.setAttribute('opacity', '0');
+
+                viewSkyBg.setAttribute('fill', '#020412');
+                statusLabel.innerText = "Cel de nit normal amb Lluna 🌕";
+                explanationLabel.innerText = "No hi ha cap alineació d'ombres astronòmiques.";
+            }
+
+            if (val > 40 && val < 60) {
+                completedSections.bloc1 = true;
+                updateOverallProgress();
+            }
+        }
+
+        // ==========================================
+        // 🏆 SÚPER-TEST DEL BLOC 1 (SÚPER-TEST - 10 PREGUNTES) 🏆
+        // ==========================================
+        function initSuperTest() {
+            currentSuperTestIdx = 0;
+            supertestScore = 0;
+            
+            const diplomaPanel = document.getElementById('b1-quiz-diploma-panel');
+            const retryPanel = document.getElementById('b1-quiz-retry-panel');
+            const quizContainer = document.getElementById('b1-quiz-container');
+
+            if (diplomaPanel) diplomaPanel.classList.add('hidden');
+            if (retryPanel) retryPanel.classList.add('hidden');
+            if (quizContainer) quizContainer.classList.remove('hidden');
+            
+            const scoreLbl = document.getElementById('b1-score-lbl');
+            const progressBar = document.getElementById('b1-quiz-progressbar');
+
+            if (scoreLbl) scoreLbl.innerText = `Punts: 0`;
+            if (progressBar) progressBar.style.width = `10%`;
+
+            renderSuperTestQuestion();
+        }
+
+        function renderSuperTestQuestion() {
+            const container = document.getElementById('b1-quiz-container');
+            if (!container) return;
+
+            const qData = supertestQuestions[currentSuperTestIdx];
+            
+            let optsHtml = `<div class="grid grid-cols-1 gap-2 pt-2">`;
+            qData.options.forEach((optText, index) => {
+                optsHtml += `
+                    <button onclick="answerSuperTest(${index}, this)" class="tap-target w-full p-3 text-xs bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left rounded-xl transition-all">
+                        ${String.fromCharCode(65 + index)}) ${optText}
+                    </button>
+                `;
+            });
+            optsHtml += `</div>`;
+
+            container.innerHTML = `
+                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest block">Pregunta ${currentSuperTestIdx + 1} de 10</span>
+                <div class="text-sm font-semibold text-white leading-relaxed">${qData.question}</div>
+                ${optsHtml}
+                <p id="supertest-question-feedback" class="text-xs font-bold mt-2 min-h-[16px] text-center"></p>
+            `;
+        }
+
+        function answerSuperTest(selectedIndex, btn) {
+            const qData = supertestQuestions[currentSuperTestIdx];
+            const feedback = document.getElementById('supertest-question-feedback');
+            const container = document.getElementById('b1-quiz-container');
+            if (!feedback || !container) return;
+
+            const buttons = container.querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selectedIndex === qData.correctIndex) {
+                btn.className = "tap-target w-full p-3 text-xs bg-emerald-950/40 border-2 border-emerald-500 rounded-xl text-left text-emerald-300 font-medium";
+                feedback.className = "text-xs font-bold mt-2 text-emerald-400 text-center";
+                feedback.innerText = `✅ Molt bé! ${qData.explanation}`;
+                supertestScore++;
+                playSynthSuccess();
+            } else {
+                btn.className = "tap-target w-full p-3 text-xs bg-rose-950/40 border-2 border-rose-500 rounded-xl text-left text-rose-300 font-medium";
+                feedback.className = "text-xs font-bold mt-2 text-rose-400 text-center";
+                feedback.innerText = `❌ No! Recorda: ${qData.explanation}`;
+                playSynthFail();
+            }
+
+            const scoreDisplay = document.getElementById('b1-score-lbl');
+            if (scoreDisplay) scoreDisplay.innerText = `Punts: ${supertestScore}`;
+
+            setTimeout(() => {
+                currentSuperTestIdx++;
+                if (currentSuperTestIdx < 10) {
+                    const progressBg = document.getElementById('b1-quiz-progressbar');
+                    if (progressBg) progressBg.style.width = `${(currentSuperTestIdx + 1) * 10}%`;
+                    renderSuperTestQuestion();
+                } else {
+                    container.classList.add('hidden');
+                    if (supertestScore > 7) {
+                        const diplomaPanel = document.getElementById('b1-quiz-diploma-panel');
+                        if (diplomaPanel) diplomaPanel.classList.remove('hidden');
+                    } else {
+                        const retryPanel = document.getElementById('b1-quiz-retry-panel');
+                        const retryMsg = document.getElementById('b1-quiz-retry-message');
+                        if (retryPanel && retryMsg) {
+                            retryMsg.innerText = `Has aconseguit ${supertestScore} encerts de 10. Recorda que necessites un mínim de 8 encerts per descarregar el diploma. Torna-ho a provar!`;
+                            retryPanel.classList.remove('hidden');
+                        }
+                    }
+                    completedSections.bloc1 = true;
+                    updateOverallProgress();
+                }
+            }, 3500);
+        }
+
+        function resetBloc1Quiz() {
+            initSuperTest();
+            playSynthSound(300, 0.1);
+        }
+
+        // ==========================================
+        // 🏆 TEST DEL BLOC 2 (SISTEMA SOLAR - 10 PREGUNTES) 🏆
+        // ==========================================
+        function initBloc2Quiz() {
+            currentBloc2QuizIdx = 0;
+            bloc2QuizScore = 0;
+            
+            const successPanel = document.getElementById('b2-quiz-success-panel');
+            const retryPanel = document.getElementById('b2-quiz-retry-panel');
+            const quizContainer = document.getElementById('b2-quiz-container');
+
+            if (successPanel) successPanel.classList.add('hidden');
+            if (retryPanel) retryPanel.classList.add('hidden');
+            if (quizContainer) quizContainer.classList.remove('hidden');
+            
+            const scoreLbl = document.getElementById('b2-score-lbl');
+            const progressBar = document.getElementById('b2-quiz-progressbar');
+
+            if (scoreLbl) scoreLbl.innerText = `Punts: 0`;
+            if (progressBar) progressBar.style.width = `10%`;
+
+            renderBloc2Question();
+        }
+
+        function renderBloc2Question() {
+            const container = document.getElementById('b2-quiz-container');
+            if (!container) return;
+
+            const qData = bloc2Questions[currentBloc2QuizIdx];
+            
+            let optsHtml = `<div class="grid grid-cols-1 gap-2 pt-2">`;
+            qData.options.forEach((optText, index) => {
+                optsHtml += `
+                    <button onclick="answerBloc2Quiz(${index}, this)" class="tap-target w-full p-3 text-xs bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left rounded-xl transition-all">
+                        ${String.fromCharCode(65 + index)}) ${optText}
+                    </button>
+                `;
+            });
+            optsHtml += `</div>`;
+
+            container.innerHTML = `
+                <span class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider block">Pregunta ${currentBloc2QuizIdx + 1} de 10</span>
+                <div class="text-sm font-semibold text-white leading-relaxed">${qData.question}</div>
+                ${optsHtml}
+                <p id="b2-question-feedback" class="text-xs font-bold mt-2 min-h-[16px] text-center"></p>
+            `;
+        }
+
+        function answerBloc2Quiz(selectedIndex, btn) {
+            const qData = bloc2Questions[currentBloc2QuizIdx];
+            const feedback = document.getElementById('b2-question-feedback');
+            const b2Container = document.getElementById('b2-quiz-container');
+            if (!feedback || !b2Container) return;
+
+            const buttons = b2Container.querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selectedIndex === qData.correctIndex) {
+                btn.className = "tap-target w-full p-3 text-xs bg-emerald-950/40 border-2 border-emerald-500 rounded-xl text-left text-emerald-300 font-medium";
+                feedback.className = "text-xs font-bold mt-2 text-emerald-400 text-center";
+                feedback.innerText = `✅ Molt bé! ${qData.explanation}`;
+                bloc2QuizScore++;
+                playSynthSuccess();
+            } else {
+                btn.className = "tap-target w-full p-3 text-xs bg-rose-950/40 border-2 border-rose-500 rounded-xl text-left text-rose-300 font-medium";
+                feedback.className = "text-xs font-bold mt-2 text-rose-400 text-center";
+                feedback.innerText = `❌ No! Recorda: ${qData.explanation}`;
+                playSynthFail();
+            }
+
+            const scoreDisplay = document.getElementById('b2-score-lbl');
+            if (scoreDisplay) {
+                scoreDisplay.innerText = `Punts: ${bloc2QuizScore}`;
+            }
+
+            setTimeout(() => {
+                currentBloc2QuizIdx++;
+                
+                if (currentBloc2QuizIdx < 10) {
+                    const progressBg = document.getElementById('b2-quiz-progressbar');
+                    if (progressBg) progressBg.style.width = `${(currentBloc2QuizIdx + 1) * 10}%`;
+                    renderBloc2Question();
+                } else {
+                    b2Container.classList.add('hidden');
+                    
+                    if (bloc2QuizScore > 7) {
+                        const successPanel = document.getElementById('b2-quiz-success-panel');
+                        const msg = document.getElementById('b2-quiz-success-msg');
+                        if (successPanel) {
+                            if (msg) {
+                                msg.innerText = `Has superat el Test de l'Espai amb una puntuació excel·lent de ${bloc2QuizScore} / 10 encerts. Ets un/a astronauta de primera! 🚀`;
+                            }
+                            successPanel.classList.remove('hidden');
+                        }
+                    } else {
+                        const retryPanel = document.getElementById('b2-quiz-retry-panel');
+                        const retryMsg = document.getElementById('b2-quiz-retry-message');
+                        if (retryPanel) {
+                            if (retryMsg) {
+                                retryMsg.innerText = `Has aconseguit ${bloc2QuizScore} encerts de 10. Recorda que necessites superar el test amb un mínim de 8 de 10 encerts. Torna-ho a provar!`;
+                            }
+                            retryPanel.classList.remove('hidden');
+                        }
+                    }
+                    completedSections.bloc2 = true;
+                    updateOverallProgress();
+                }
+            }, 3500);
+        }
+
+        function resetBloc2Quiz() {
+            initBloc2Quiz();
+            playSynthSound(300, 0.1);
+        }
+
+        // ==========================================
+        // JOC DE PLANETES
+        // ==========================================
+        function showPlanet(key) {
+            const info = planetesInfo[key];
+            const display = document.getElementById('planet-display');
+            if (display && info) {
+                display.innerHTML = `
+                    <h4 class="text-cyan-400 font-bold text-lg">${info.nom}</h4>
+                    <p class="text-xs text-slate-200 mt-2 leading-relaxed">${info.curiositat}</p>
+                `;
+            }
+            playSynthSound(450, 0.1);
+        }
+
+        function renderPlanetGame() {
+            const container = document.getElementById('planet-game-zone');
+            if (!container) return;
+            container.innerHTML = '';
+            currentGameState.forEach((planet, index) => {
+                container.innerHTML += `
+                    <div class="p-2.5 bg-slate-900 border border-slate-700 rounded-xl flex flex-col justify-center items-center text-center cursor-pointer hover:bg-slate-800 transition" onclick="swapPlanet(${index})">
+                        <span class="text-xs font-bold text-slate-200">${planet}</span>
+                        <span class="text-[10px] text-slate-500 mt-1">Posició: ${index + 1}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function swapPlanet(index) {
+            if (selectedIndex === null) {
+                selectedIndex = index;
+                const zone = document.getElementById('planet-game-zone');
+                if (zone && zone.children[index]) {
+                    zone.children[index].classList.add('border-cyan-500', 'bg-slate-800');
+                }
+                playSynthSound(350, 0.05);
+            } else {
+                const temp = currentGameState[selectedIndex];
+                currentGameState[selectedIndex] = currentGameState[index];
+                currentGameState[index] = temp;
+                selectedIndex = null;
+                playSynthSound(400, 0.08);
+                renderPlanetGame();
+                checkPlanetGameResult();
+            }
+        }
+
+        function checkPlanetGameResult() {
+            const isCorrect = currentGameState.every((val, index) => val === correctOrder[index]);
+            const feedback = document.getElementById('game-feedback');
+            if (feedback) {
+                if (isCorrect) {
+                    feedback.innerHTML = "🎉 <span class='text-emerald-400'>Impressionant! Els has ordenat correctament!</span>";
+                    completedSections.bloc2 = true;
+                    updateOverallProgress();
+                    playSynthSuccess();
+                } else {
+                    feedback.innerHTML = "<span class='text-slate-400 text-xs'>Segueix clicant parelles per moure os planetes.</span>";
+                }
+            }
+        }
+
+        function resetPlanetGame() {
+            currentGameState = [...correctOrder].sort(() => Math.random() - 0.5);
+            selectedIndex = null;
+            const feedback = document.getElementById('game-feedback');
+            if (feedback) {
+                feedback.innerHTML = "<span class='text-slate-400 text-xs'>Ordena'ls per veure si és correcte!</span>";
+            }
+            renderPlanetGame();
+            playSynthSound(200, 0.2);
+        }
+
+        // ==========================================
+        // JOC DE RECICLATGE
+        // ==========================================
+        function renderTrash() {
+            const item = trashItems[activeTrashIndex];
+            const activeTrashEmoji = document.getElementById('active-trash-emoji');
+            const activeTrashName = document.getElementById('active-trash-name');
+            if (activeTrashEmoji && activeTrashName) {
+                activeTrashEmoji.innerText = item.emoji;
+                activeTrashName.innerText = item.name;
+            }
+        }
+
+        function recycleItem(binChosen) {
+            const item = trashItems[activeTrashIndex];
+            const feedback = document.getElementById('recycle-feedback');
+            
+            if (feedback) {
+                if (item.correctBin === binChosen) {
+                    feedback.className = "text-xs font-bold mt-4 text-emerald-400";
+                    feedback.innerText = `✅ Molt bé! L'element (${item.emoji}) s'ha anat al lloc ideal.`;
+                    playSynthSound(600, 0.15);
+                    playSynthSuccess();
+                    
+                    activeTrashIndex = (activeTrashIndex + 1) % trashItems.length;
+                    setTimeout(() => {
+                        renderTrash();
+                        feedback.innerText = "";
+                    }, 1500);
+
+                    completedSections.bloc3 = true;
+                    updateOverallProgress();
+                } else {
+                    feedback.className = "text-xs font-bold mt-4 text-rose-400";
+                    feedback.innerText = `❌ No! Aquest contenidor no és correcte per a (${item.emoji}). Revisa els colors.`;
+                    playSynthFail();
+                }
+            }
+        }
+
+        // ==========================================
+        // JOC D'HABITABILITAT INTERACTIVA (Bloc 3)
+        // ==========================================
+        function selectHabitPlanet(key) {
+            selectedHabitPlanetKey = key;
+            const data = habitabilitatPlanetes[key];
+            if (!data) return;
+
+            // Reset de vores dels botons electors d'habitabilitat
+            const keys = ['mercuri', 'venus', 'terra', 'mart', 'jupiter', 'saturn', 'ura', 'neptu'];
+            keys.forEach(k => {
+                const btn = document.getElementById(`btn-hab-${k}`);
+                if (btn) {
+                    if (k === 'terra') {
+                        btn.className = "p-2 bg-emerald-900/60 border border-emerald-500/50 rounded-xl text-xs font-bold text-emerald-300 hover:bg-emerald-800";
+                    } else {
+                        btn.className = "p-2 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800 text-xs";
+                    }
+                }
+            });
+
+            // Afegir vora activa destacada de diagnòstic
+            const activeBtn = document.getElementById(`btn-hab-${key}`);
+            if (activeBtn) {
+                activeBtn.className = "p-2 bg-slate-950 border-2 border-teal-400 rounded-xl text-xs font-bold text-teal-300";
+            }
+
+            const display = document.getElementById('habitability-display');
+            if (!display) return;
+
+            display.innerHTML = `
+                <div class="space-y-4 w-full flex-grow max-w-xl text-left">
+                    <div class="flex items-center gap-3 justify-center md:justify-start">
+                        <span class="text-4xl animate-bounce">${data.emoji}</span>
+                        <h4 class="text-lg font-bold text-white">Anàlisi de Telemetria: ${data.nom}</h4>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 py-1 text-[10px] text-slate-300">
+                        <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">💧 Estat de l'Aigua: <span class="font-bold text-slate-100 block mt-1">${data.aigua}</span></div>
+                        <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">🌬️ Atmosfera / Aire: <span class="font-bold text-slate-100 block mt-1">${data.aire}</span></div>
+                        <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">🌡️ Temperatura Mitjana: <span class="font-bold text-slate-100 block mt-1">${data.temp}</span></div>
+                    </div>
+
+                    <div class="bg-teal-950/20 p-3.5 rounded-xl border border-teal-500/30 text-center py-4 space-y-3">
+                        <p class="text-xs font-bold text-teal-300">🚨 INFORME DE DIAGNÒSTIC: Creus que els humans podem viure en aquest planeta?</p>
+                        <div class="flex justify-center gap-4">
+                            <button onclick="submitHabitDecision(true)" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-md">
+                                🟩 HABITABLE
+                            </button>
+                            <button onclick="submitHabitDecision(false)" class="px-6 py-2.5 bg-rose-600 hover:bg-rose-500 text-slate-100 font-bold rounded-xl text-xs transition-all shadow-md">
+                                🟥 INHABITABLE
+                            </button>
+                        </div>
+                    </div>
+                    <div id="habit-decision-feedback" class="text-xs font-bold text-center min-h-[16px]"></div>
+                </div>
+            `;
+            playSynthSound(420, 0.1);
+        }
+
+        function submitHabitDecision(isHabitableSelected) {
+            if (!selectedHabitPlanetKey) return;
+            const data = habitabilitatPlanetes[selectedHabitPlanetKey];
+            const feedback = document.getElementById('habit-decision-feedback');
+            if (!data || !feedback) return;
+
+            const isCorrect = (data.hab === isHabitableSelected);
+
+            if (isCorrect) {
+                playSynthSuccess();
+                analyzedPlanetsSet.add(selectedHabitPlanetKey);
+                
+                let statusText = data.hab ? "HABITABLE" : "INHABITABLE";
+                let statusColor = data.hab ? "text-emerald-400" : "text-rose-400";
+
+                feedback.className = `text-xs font-bold mt-2 text-center p-3 rounded-xl border border-emerald-500/20 bg-emerald-950/30 text-emerald-300`;
+                feedback.innerHTML = `
+                    <div class="space-y-2">
+                        <p>🎉 CORRECTE! Aquest planeta és efectivament <span class="${statusColor} font-extrabold underline">${statusText}</span>.</p>
+                        <p class="text-[11px] text-slate-300 font-normal leading-relaxed">${data.desc}</p>
+                    </div>
+                `;
+                
+                // Actualitzar el botó de llista de planetes
+                const btn = document.getElementById(`btn-hab-${selectedHabitPlanetKey}`);
+                if (btn) {
+                    btn.innerHTML = `✔ ${data.emoji} ${data.nom}`;
+                    btn.className = "p-2 bg-emerald-950/80 border-2 border-emerald-500 rounded-xl text-xs font-bold text-emerald-400";
+                }
+
+                checkAllPlanetsAnalyzed();
+            } else {
+                playSynthFail();
+                feedback.className = `text-xs font-bold mt-2 text-center p-3 rounded-xl border border-rose-500/20 bg-rose-950/30 text-rose-300`;
+                if (selectedHabitPlanetKey === 'terra') {
+                    feedback.innerHTML = `❌ Uh oh... Torna a pensar-ho! La Terra té oceans d'aigua dolça, oxigen abundant i temperatures suaus. És clar que hi podem viure!`;
+                } else {
+                    feedback.innerHTML = `❌ Gairebé! Recorda les condicions extremes d'aquest planeta (temperatura de ${data.temp} i manca d'oxigen). És impossible que hi puguem viure!`;
+                }
+            }
+        }
+
+        function checkAllPlanetsAnalyzed() {
+            const planetsToTest = ['mercuri', 'venus', 'terra', 'mart', 'jupiter', 'saturn', 'ura', 'neptu'];
+            const allChecked = planetsToTest.every(p => analyzedPlanetsSet.has(p));
+            
+            if (allChecked) {
+                const display = document.getElementById('habitability-display');
+                if (display) {
+                    display.innerHTML = `
+                        <div class="space-y-4 text-center py-6 w-full animate-fade-in">
+                            <span class="text-6xl block">🌍🛡️✨</span>
+                            <h4 class="text-xl font-bold text-emerald-400">MISSIÓ COMPLETA: Conclusió de la investigació espacial!</h4>
+                            <p class="text-xs text-slate-200 max-w-xl mx-auto leading-relaxed">
+                                Després d'analitzar tota la telemetria astronòmica del Sistema Solar, has comprovat de forma científica que <strong>la Terra és l'ÚNIC planeta habitable</strong> de tot el nostre veïnat estel·lar.
+                            </p>
+                            <p class="text-xs text-amber-300 font-bold max-w-xl mx-auto italic">
+                                "Com que no tenim un Planeta B on anar, la nostra única i gran missió és cuidar, estimar i protegir el nostre preciós planeta blau. Salvem la Terra!"
+                            </p>
+                            <div class="flex justify-center pt-2">
+                                <span class="bg-emerald-500 text-slate-950 font-bold text-[10px] px-3 py-1 rounded-full uppercase tracking-wider">CE5 assolit per l'Escola Pare Manyanet Reus</span>
+                            </div>
+                        </div>
+                    `;
+                    completedSections.bloc3 = true;
+                    updateOverallProgress();
+                    playSynthSuccess();
+                }
+            }
+        }
+
+        // ==========================================
+        // COMPROMÍS ECOLOGIC I GENERACIÓ PDF
+        // ==========================================
+        function updatePollution(val) {
+            const tempDisplay = document.getElementById('greenhouse-temp');
+            const statusDisplay = document.getElementById('greenhouse-status');
+            const earthEmoji = document.getElementById('greenhouse-earth');
+
+            if (!tempDisplay || !statusDisplay || !earthEmoji) return;
+
+            const temp = 15 + Math.round((val / 100) * 30);
+            tempDisplay.innerText = `Calor de: ${temp}°C`;
+
+            if (val < 25) {
+                earthEmoji.innerText = "🌍";
+                earthEmoji.style.transform = "scale(1)";
+                tempDisplay.className = "text-2xl font-bold text-emerald-400";
+                statusDisplay.innerText = "Planeta feliç 🌸";
+                statusDisplay.className = "text-xs text-emerald-400 block font-medium";
+            } else if (val >= 25 && val < 65) {
+                earthEmoji.innerText = "🤨";
+                earthEmoji.style.transform = "scale(1.05)";
+                tempDisplay.className = "text-2xl font-bold text-amber-400";
+                statusDisplay.innerText = "Fa una mica de calor... 🪵";
+                statusDisplay.className = "text-xs text-amber-400 block font-medium";
+            } else {
+                earthEmoji.innerText = "🥵";
+                earthEmoji.style.transform = "scale(1.15) rotate(10deg)";
+                tempDisplay.className = "text-2xl font-bold text-rose-500 animate-pulse";
+                statusDisplay.innerText = "ALERTA! Els pols es fonen! 🔥";
+                statusDisplay.className = "text-xs text-rose-400 block font-bold";
+            }
+        }
+
+        function downloadOfficialCommitmentPDF() {
+            const studentNameInput = document.getElementById('guardian-name');
+            const studentName = studentNameInput ? studentNameInput.value.trim() : "";
+
+            if (!studentName) {
+                playSynthFail();
+                return;
+            }
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+                // Fons i vores ecològiques
+                doc.setFillColor(11, 37, 26); // Verd bosc fosc profund
+                doc.rect(0, 0, 297, 210, 'F');
+                doc.setDrawColor(16, 185, 129); 
+                doc.setLineWidth(1.5);
+                doc.rect(10, 10, 277, 190);
+                doc.setDrawColor(245, 158, 11); 
+                doc.setLineWidth(0.5);
+                doc.rect(12, 12, 273, 186);
+
+                doc.setTextColor(245, 158, 11); 
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(28);
+                doc.text("DIPLOMA DE COMPROMÍS AMB LA TERRA", 148, 40, { align: "center" });
+
+                doc.setTextColor(16, 185, 129); 
+                doc.setFontSize(14);
+                doc.text("ESCOLA PARE MANYANET REUS", 148, 48, { align: "center" });
+
+                doc.setDrawColor(16, 185, 129); doc.setLineWidth(1); doc.line(50, 53, 247, 53);
+
+                doc.setTextColor(226, 232, 240); doc.setFont("helvetica", "normal"); doc.setFontSize(12);
+                doc.text("Es concedeix a l'alumne/a compromès/sa amb el futur del medi ambient:", 148, 62, { align: "center" });
+                
+                doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(22);
+                doc.text(studentName.toUpperCase(), 148, 74, { align: "center" });
+
+                doc.setTextColor(226, 232, 240); doc.setFont("helvetica", "normal"); doc.setFontSize(11);
+                doc.text("per comprometre's activament amb la Sostenibilitat del nostre planeta.", 148, 83, { align: "center" });
+
+                // Obtenir les missions seleccionades dinàmicament
+                const checkboxes = document.querySelectorAll('#commitment-checkbox-list input[type="checkbox"]:checked');
+                const commitments = Array.from(checkboxes).map(cb => cb.value);
+
+                doc.setTextColor(16, 185, 129);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(11);
+                doc.text("LES MEVES MISSIONS I COMPROMISOS VERDS ESCOLLITS:", 148, 95, { align: "center" });
+
+                doc.setTextColor(226, 232, 240);
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(9);
+                
+                let yOffset = 104;
+                if (commitments.length === 0) {
+                    doc.text("- Cuidar de la llar i reciclar activament en la meva rutina diària.", 148, yOffset, { align: "center" });
+                } else {
+                    commitments.slice(0, 5).forEach(c => {
+                        doc.text(`- ${c}`, 148, yOffset, { align: "center" });
+                        yOffset += 7;
+                    });
+                }
+
+                // Signatura oficial de la Terra al fons (sense emojis per petició)
+                doc.setDrawColor(245, 158, 11); doc.setLineWidth(0.5); doc.line(110, 175, 187, 175);
+                doc.setTextColor(203, 213, 225); doc.setFont("helvetica", "bold"); doc.setFontSize(9);
+                doc.text("Gaia, la Terra", 148, 180, { align: "center" });
+
+                const cleanedName = studentName.replace(/\s+/g, '_');
+                doc.save(`CompromisTerra_${cleanedName}.pdf`);
+                playSynthSuccess();
+            } catch (e) {
+                console.error(e);
+                playSynthFail();
+            }
+        }
+
+        function generateCertificate() {
+            const nameInput = document.getElementById('guardian-name');
+            const nameVal = nameInput ? nameInput.value.trim() : "";
+            const checkedMissions = document.querySelectorAll('#commitment-checkbox-list input[type="checkbox"]:checked');
+            
+            const feedback = document.getElementById('recycle-feedback');
+            if (!nameVal) {
+                if (feedback) {
+                    feedback.className = "text-xs font-bold mt-4 text-rose-400";
+                    feedback.innerText = "⚠️ Si us plau, escriu el teu nom primer per rebre el diploma.";
+                }
+                playSynthFail();
+                return;
+            }
+
+            if (checkedMissions.length < 2) {
+                if (feedback) {
+                    feedback.className = "text-xs font-bold mt-4 text-amber-400";
+                    feedback.innerText = "⚠️ Has de triar com a mínim 2 missions ecològiques per assumir!";
+                }
+                playSynthFail();
+                return;
+            }
+
+            const dipName = document.getElementById('diploma-name');
+            const dipBox = document.getElementById('diploma-box');
+            if (dipName && dipBox) {
+                dipName.innerText = nameVal;
+                dipBox.classList.remove('hidden');
+            }
+            downloadOfficialCommitmentPDF();
+        }
+
+        // ==========================================
+        // VEUS I CHAT GAIÀ
+        // ==========================================
+        async function sendToGaia() {
+            const input = document.getElementById('chat-input');
+            if (!input) return;
+            const query = input.value.trim();
+            if (!query) return;
+
+            appendChatMessage('Tu', query, 'bg-slate-800 text-slate-100');
+            input.value = '';
+
+            const loading = document.getElementById('chat-loading');
+            if (loading) loading.classList.remove('hidden');
+
+            try {
+                const reply = await fetchGemini(query);
+                appendChatMessage('Gaia', reply, 'bg-emerald-950/40 border border-emerald-900 text-emerald-100');
+            } catch (error) {
+                appendChatMessage('Gaia', "Ho sento, de vegades tinc problemes de comunicació magnètica amb l'espai exterior! Torna-m'ho a preguntar en uns segons. 🌱", 'bg-rose-950/40 border border-rose-900 text-rose-200');
+            } finally {
+                if (loading) loading.classList.add('hidden');
+            }
+        }
+
+        function askGaiaPreset(presetText) {
+            const input = document.getElementById('chat-input');
+            if (input) {
+                input.value = presetText;
+                sendToGaia();
+            }
+        }
+
+        function appendChatMessage(sender, text, classes) {
+            const history = document.getElementById('chat-history');
+            if (!history) return;
+            const bubble = document.createElement('div');
+            bubble.className = `p-3 rounded-xl ${classes}`;
+            bubble.innerHTML = `<span class="font-bold">${sender}:</span> ${text}`;
+            history.appendChild(bubble);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        // window.onload
+        window.onload = function() {
+            renderPlanetGame();
+            renderTrash();
+            startOrbitSimulation();
+            updateVisualOrbit(orbitAngle);
+            setEclipseMode('sol');
+            initSuperTest();
+            initBloc2Quiz();
+            selectMoonPhase('nova');
+            
+            // Executem una diagnosi inicial del cercador de Planeta B de manera segura
+            selectHabitPlanet('mercuri');
+        };
+    </script>
+</body>
+</html>
